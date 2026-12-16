@@ -1,0 +1,3281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Quiz Kahoot Live — Code PIN en Direct | AR Waremme</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='%237C3AED'/%3E%3Ctext x='32' y='44' text-anchor='middle' fill='%23FFFFFF' font-family='Arial' font-weight='bold' font-size='30'%3E?%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f3fb;
+    --bg-1: #efeaf8;
+    --bg-panel: #ffffff;
+    --bg-card: #f8f6fc;
+    --bg-deep: #e6dff4;
+    --border: rgba(15, 23, 42, 0.075);
+    --border-strong: rgba(15, 23, 42, 0.13);
+    --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+    --accent: #7c3aed;
+    --accent-hover: #6d28d9;
+    --accent-tint: #f3e8ff;
+    --accent-tint-fg: #5b21b6;
+    --gold: #b45309;
+    --gold-bg: #fef3c7;
+    --gold-fg: #78350f;
+    --text: #182230;
+    --muted: #5b6677;
+    --ok: #16a34a;
+    --ok-bg: #ecfdf5;
+    --ok-fg: #14532d;
+    --err: #dc2626;
+    --err-bg: #fef2f2;
+    --err-fg: #881337;
+    --font-size: 16px;
+    --line-h: 1.55;
+    --kahoot-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cpolygon points='24,16 33,31 15,31' fill='%23e11d48' fill-opacity='0.065'/%3E%3Cpolygon points='84,15 95,26 84,37 73,26' fill='%232563eb' fill-opacity='0.065'/%3E%3Ccircle cx='25' cy='82' r='9' fill='%23d97706' fill-opacity='0.075'/%3E%3Crect x='75' y='73' width='17' height='17' rx='3' fill='%2316a34a' fill-opacity='0.065'/%3E%3C/svg%3E");
+  }
+  body.dys-mode {
+    --bg: #efe8d8;
+    --bg-1: #e6decb;
+    --bg-panel: #fcf9f2;
+    --bg-card: #f1eadb;
+    --bg-deep: #e2d9c3;
+    --border: rgba(58, 49, 36, 0.22);
+    --border-strong: rgba(58, 49, 36, 0.36);
+    --accent: #27598b;
+    --accent-hover: #1e466e;
+    --accent-tint: #d5e5f5;
+    --accent-tint-fg: #163a5f;
+    --text: #18202c;
+    --muted: #434e5e;
+    --font-size: 18px;
+    --line-h: 1.72;
+    --kahoot-pattern: none;
+    letter-spacing: 0.015em;
+  }
+  * { box-sizing: border-box; font-style: normal !important; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: var(--font-size);
+    line-height: var(--line-h);
+    background-color: var(--bg);
+    background-image: var(--kahoot-pattern);
+    background-size: 112px 112px;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.dys-mode { font-family: Arial, Verdana, sans-serif; }
+  :where(a:any-link, button, input, select, summary):focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .hidden { display: none !important; }
+
+  /* TOPBAR CALME & ÉPURÉE */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+    padding: 8px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+  }
+  .hud-left { display: flex; align-items: center; gap: 8px; }
+  .hud-brand { display: flex; align-items: center; gap: 9px; }
+  .hud-shield { width: 30px; height: 30px; flex-shrink: 0; }
+  .hud-title { font-weight: 800; font-size: 15.5px; color: var(--text); letter-spacing: -0.01em; }
+  .hud-title span { color: var(--accent); }
+  .hud-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .metrics-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-1);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-chip {
+    background: var(--bg-1);
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-pin {
+    background: var(--accent-tint);
+    color: var(--accent-tint-fg);
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 14px;
+  }
+  .hud-btn {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 33px;
+  }
+  .hud-btn:hover { background: var(--bg-1); }
+
+  /* MENU RÉGLAGES */
+  .settings-menu { position: relative; }
+  .settings-trigger { list-style: none; user-select: none; }
+  .settings-trigger::-webkit-details-marker { display: none; }
+  .settings-trigger::after { content: "▾"; font-size: 11px; color: var(--muted); margin-left: 2px; }
+  .settings-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 230px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 10px 28px rgba(31, 41, 55, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 80;
+  }
+  .settings-item {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .settings-item:hover { background: var(--bg-1); }
+  .settings-item.active-dys { background: var(--accent-tint); color: var(--accent-tint-fg); }
+
+  main {
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 22px 18px 42px;
+    flex: 1;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* HOME / PIN ENTRY */
+  .entry-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .entry-grid { grid-template-columns: 1fr; } }
+
+  .pin-join-card {
+    border-color: var(--border);
+  }
+
+  .kicker {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--accent-tint);
+    color: var(--accent-tint-fg);
+    margin-bottom: 8px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 5px; color: var(--text); }
+  .input-ctrl {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+  body.dys-mode .input-ctrl { background: #fffdf8; }
+  .input-pin-big {
+    text-align: center;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    border: 1px solid rgba(124, 58, 237, 0.35);
+    background: #faf8ff;
+  }
+
+  .btn-big {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.14s ease;
+  }
+  .btn-big:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-purple,
+  .btn-blue,
+  .btn-green {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .btn-purple:hover:not(:disabled),
+  .btn-blue:hover:not(:disabled),
+  .btn-green:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+  .btn-outline {
+    background: var(--bg-1);
+    color: var(--text);
+    border-color: var(--border);
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .btn-outline:hover:not(:disabled) { background: var(--bg-deep); }
+
+  .err-alert {
+    background: var(--err-bg);
+    border: 1px solid rgba(196, 81, 81, 0.35);
+    color: var(--err-fg);
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  /* HOST LOBBY GIANT PIN (CLAIR & TRÈS LISIBLE AU PROJECTEUR) */
+  .host-pin-banner {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    padding: 20px 24px;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 16px;
+  }
+  .giant-pin-box {
+    background: var(--accent-tint);
+    border: 1px solid rgba(124, 58, 237, 0.24);
+    border-radius: 12px;
+    padding: 12px 26px;
+    text-align: center;
+  }
+  .giant-pin-label { font-size: 12px; color: var(--accent-tint-fg); font-weight: 700; letter-spacing: 0.06em; }
+  .giant-pin-digits {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: clamp(38px, 6vw, 64px);
+    font-weight: 800;
+    color: var(--accent-tint-fg);
+    letter-spacing: 4px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .players-wall {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    min-height: 84px;
+    padding: 14px;
+    background: var(--bg-1);
+    border-radius: 10px;
+    margin: 14px 0 14px;
+    align-items: center;
+  }
+  .player-chip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .kick-btn {
+    background: var(--err-bg);
+    color: var(--err-fg);
+    border: 0;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .kick-btn:hover { background: var(--err); color: #ffffff; }
+
+  /* QUESTION & COMPTE À REBOURS */
+  .quiz-top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .cat-pill {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: var(--bg-1) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--muted) !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-circle {
+    min-width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--bg-panel);
+    border: 2.5px solid var(--accent);
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .timer-circle.urgent {
+    background: var(--err-bg);
+    border-color: var(--err);
+    color: var(--err-fg);
+  }
+
+  .question-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 22px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .question-text {
+    margin: 0;
+    font-size: clamp(20px, 2.6vw, 29px);
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.34;
+    letter-spacing: -0.01em;
+  }
+
+  /* GRAPHIQUE EN BARRES KAHOOT ADOUCI */
+  .bars-chart {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    max-width: 660px;
+    margin: 0 auto 16px;
+    align-items: end;
+    height: 122px;
+    padding: 10px 14px 0;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 5px;
+  }
+  .bar-count { font-weight: 800; font-size: 15.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .bar-fill {
+    width: 100%;
+    min-height: 10px;
+    border-radius: 7px 7px 3px 3px;
+    transition: height 0.3s ease-out;
+  }
+  .bar-0 { background: #e11d48; }
+  .bar-1 { background: #2563eb; }
+  .bar-2 { background: #d97706; }
+  .bar-3 { background: #16a34a; }
+
+  /* 4 TUILES KAHOOT VIVANTES À CONTOURS LÉGERS */
+  .answers-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+  }
+  @media (max-width: 680px) { .answers-grid { grid-template-columns: 1fr; } }
+
+  .ans-tile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 88px;
+    padding: 15px 18px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    font-family: inherit;
+    font-size: 16.5px;
+    line-height: 1.38;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.14s ease, filter 0.12s ease, opacity 0.18s ease;
+  }
+  .ans-tile:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07); filter: brightness(0.985); }
+
+  /* ▲ Rouge-Rose Kahoot */
+  .tile-0 { background: #fff1f2; border-color: rgba(225, 29, 72, 0.20); color: #4c0519; }
+  .tile-0 .shape-box { background: #e11d48; color: #ffffff; }
+
+  /* ◆ Bleu Cobalt Kahoot */
+  .tile-1 { background: #eff6ff; border-color: rgba(37, 99, 235, 0.20); color: #172554; }
+  .tile-1 .shape-box { background: #2563eb; color: #ffffff; }
+
+  /* ● Ambre Solaire Kahoot */
+  .tile-2 { background: #fffbeb; border-color: rgba(217, 119, 6, 0.24); color: #451a03; }
+  .tile-2 .shape-box { background: #d97706; color: #ffffff; }
+
+  /* ■ Émeraude Kahoot */
+  .tile-3 { background: #f0fdf4; border-color: rgba(22, 163, 74, 0.20); color: #052e16; }
+  .tile-3 .shape-box { background: #16a34a; color: #ffffff; }
+
+  /* Tuile neutre au projecteur enseignant (anti-copie par couleur sur l'écran voisin) */
+  .tile-host {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.13);
+    color: var(--text);
+  }
+  .tile-host .shape-box {
+    background: #f1f5f9;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    color: #334155;
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .bar-host-neutral { background: #94a3b8; }
+  .bar-host-correct { background: #16a34a; }
+
+  .shape-box {
+    width: 44px; height: 44px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; flex-shrink: 0;
+  }
+  .ans-tile.dimmed { opacity: 0.35; filter: grayscale(0.35); }
+  .ans-tile.correct-reveal {
+    outline: 3px solid var(--ok);
+    outline-offset: 1px;
+    opacity: 1 !important;
+  }
+
+  /* LEADERBOARD & PODIUM */
+  .lb-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; font-variant-numeric: tabular-nums; }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .lb-row.top-1 { background: var(--gold-bg); border-color: rgba(176, 120, 24, 0.4); color: var(--gold-fg); }
+  .lb-row.top-2 { background: var(--accent-tint); border-color: rgba(53, 111, 168, 0.35); }
+  .lb-row.top-3 { background: var(--ok-bg); border-color: rgba(53, 127, 89, 0.35); }
+  .lb-row.is-inactive { opacity: 0.72; }
+  .lb-status-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .lb-status-pill.is-offline { background: rgba(100, 116, 139, 0.16); color: #475569; }
+  .lb-status-pill.is-afk { background: rgba(217, 119, 6, 0.16); color: #92400e; }
+  .lb-more-roster {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: var(--bg-panel);
+  }
+  .lb-more-roster > summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    user-select: none;
+  }
+  .afk-notice {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fffbeb;
+    border: 1px solid rgba(217, 119, 6, 0.28);
+    color: #92400e;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .podium-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    align-items: end;
+    max-width: 740px;
+    margin: 20px auto 22px;
+  }
+  @media (max-width: 640px) { .podium-3 { grid-template-columns: 1fr; } }
+  .podium-step {
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 1.5px solid var(--border-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .podium-1 { background: var(--gold-bg); color: var(--gold-fg); min-height: 195px; border-color: #d4a64a; }
+  .podium-2 { background: var(--accent-tint); color: var(--accent-tint-fg); min-height: 165px; border-color: #88b5df; }
+  .podium-3-box { background: var(--ok-bg); color: var(--ok-fg); min-height: 145px; border-color: #84c5a3; }
+
+  .feedback-banner {
+    margin-top: 16px;
+    border-radius: 11px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+  }
+  .feedback-banner.fb-ok { border-color: rgba(53, 127, 89, 0.4); background: var(--ok-bg); color: var(--ok-fg); }
+  .feedback-banner.fb-err { border-color: rgba(196, 81, 81, 0.4); background: var(--err-bg); color: var(--err-fg); }
+
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
+
+  /* REPRISE DE PARTIE, GARDE ANTI-RETOUR & CODE ÉLÈVE OUBLIÉ */
+  .resume-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid rgba(22, 163, 74, 0.28);
+    border-left: 4px solid #16a34a;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .resume-banner strong { font-size: 17px; }
+  .resume-banner .rb-sub { font-size: 14px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .resume-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .k-dialog {
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 16px;
+    padding: 22px 24px;
+    width: min(560px, calc(100vw - 32px));
+    color: var(--text);
+    background: #ffffff;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  }
+  .k-dialog::backdrop { background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(3px); }
+  .k-dialog h2 { margin: 0 0 8px; font-size: 21px; }
+  .k-dialog p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+  .k-dlg-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+  .k-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 10px 18px; border-radius: 10px;
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    border: 1px solid transparent; text-decoration: none;
+  }
+  .k-btn-primary { background: var(--accent); color: #ffffff; }
+  .k-btn-primary:hover { background: var(--accent-hover); }
+  .k-btn-ok { background: #16a34a; color: #ffffff; }
+  .k-btn-ok:hover { background: #15803d; }
+  .k-btn-soft { background: var(--accent-tint); color: var(--accent-tint-fg); border-color: rgba(124, 58, 237, 0.18); }
+  .k-btn-ghost { background: #ffffff; color: var(--text); border-color: var(--border-strong); }
+  .k-btn-danger-ghost { background: #ffffff; color: #b91c1c; border-color: rgba(220, 38, 38, 0.3); }
+  .k-btn-sm { min-height: 34px; padding: 6px 12px; font-size: 13.5px; }
+  .pr-results { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; }
+  .pr-results li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; background: #fcfbfe;
+  }
+  .pr-name { font-weight: 700; }
+  .pr-cls { font-size: 12px; font-weight: 800; color: #475569; background: #f1f5f9; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .pr-status { margin-top: 10px; font-size: 14.5px; font-weight: 700; }
+  .pr-status.ok { color: #15803d; }
+  .pr-status.err { color: #b91c1c; }
+  .k-toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #1e293b; color: #ffffff; padding: 11px 18px; border-radius: 10px;
+    font-size: 15px; font-weight: 600; z-index: 400; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+    max-width: calc(100vw - 32px);
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas" class="hidden"></canvas>
+
+<header class="hud">
+  <div class="hud-left">
+    <a href="index.html" class="hud-btn" style="color:var(--muted);" id="hudPortalLink" onclick="return handlePortalLinkClick(event)">&larr; Portail</a>
+    <div class="hud-brand">
+      <svg class="hud-shield" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="6" width="52" height="52" rx="14" fill="#7C3AED"/>
+        <text x="32" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="bold" font-size="30">?</text>
+      </svg>
+      <div class="hud-title">Grand Quiz <span>Kahoot Live</span></div>
+    </div>
+  </div>
+  <div class="hud-stats">
+    <span class="stat-chip stat-pin hidden" id="hudPin">PIN : ------</span>
+    <button type="button" class="hud-btn hidden" id="btnHudPinHelp" onclick="openPinResetDialog()" title="Réinitialiser le code à 4 chiffres d'un élève sans quitter la partie">Code élève oublié ?</button>
+    <div class="metrics-strip">
+      <span id="hudScore">0 pt</span>
+      <span style="color:var(--border-strong);">|</span>
+      <span id="hudStreak">Série : 0</span>
+    </div>
+    <details class="settings-menu" id="kahootSettingsMenu">
+      <summary class="hud-btn settings-trigger">Réglages</summary>
+      <div class="settings-popover">
+        <button type="button" class="settings-item" id="btnDys" onclick="toggleDys()">Confort DYS : Désactivé</button>
+        <button type="button" class="settings-item" id="btnSound" onclick="toggleSound()">Son : Activé</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== 1. ÉCRAN D'ACCUEIL (ÉLÈVE CODE PIN + HÔTE PROF + SOLO) ==================== -->
+  <section id="viewEntry">
+    <div id="hostResumeBanner" class="resume-banner hidden" role="status">
+      <div>
+        <strong>Une partie est encore ouverte</strong>
+        <div class="rb-sub" id="hostResumeInfo">Code PIN —</div>
+      </div>
+      <div class="resume-actions">
+        <button type="button" class="k-btn k-btn-ok" id="btnHostResume" onclick="resumeSavedHostRoom()">Reprendre la partie en cours &rarr;</button>
+        <button type="button" class="k-btn k-btn-danger-ghost" onclick="endSavedHostRoom()">Terminer cette partie</button>
+      </div>
+    </div>
+    <div class="entry-grid">
+      <!-- CARTE ÉLÈVE : ENTRER LE CODE PIN -->
+      <div class="panel pin-join-card">
+        <span class="kicker">ÉLÈVES — REJOINDRE LA PARTIE DE LA CLASSE</span>
+        <h1 style="margin:0 0 8px; font-size:26px;">Entre le Code PIN affiché au tableau</h1>
+        <p style="margin:0 0 18px; color:var(--muted);">Toute la classe joue en même temps ! Plus tu réponds juste et vite pendant le compte à rebours, plus tu gagnes de points.</p>
+
+        <div id="joinErrBox" class="err-alert hidden" role="alert"></div>
+
+        <form onsubmit="event.preventDefault(); joinLiveRoom();">
+          <div class="form-group">
+            <label for="inpJoinPin">Code PIN à 6 chiffres :</label>
+            <input type="text" id="inpJoinPin" class="input-ctrl input-pin-big" inputmode="numeric" placeholder="000 000" maxlength="7" autocomplete="off" required>
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <div style="font-size:14px; color:var(--muted);">Tu joues en tant que <strong id="lockedJoinName" style="color:var(--text);">...</strong></div>
+          </div>
+          <button type="submit" class="btn-big btn-purple" id="btnJoinSubmit">Rejoindre la partie en direct &rarr;</button>
+        </form>
+      </div>
+
+      <!-- COLONNE DROITE : CRÉER UNE SALLE (PROFESSEUR AUTHENTIFIÉ UNIQUEMENT) + MODE SOLO -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="panel hidden" id="teacherHostPanel">
+          <span class="kicker">ESPACE ENSEIGNANT (TABLEAU)</span>
+          <h2 style="margin:0 0 8px; font-size:21px;">Lancer une partie en direct (Code PIN)</h2>
+          <p style="margin:0 0 14px; font-size:14.5px; color:var(--muted);">Génère instantanément un Code PIN à projeter au tableau : tu pilotes le lancement des questions et le podium s'affiche en temps réel.</p>
+
+          <div id="hostErrBox" class="err-alert hidden" role="alert"></div>
+
+          <div class="form-group">
+            <label for="selHostTopic">Kahoot à lancer :</label>
+            <select id="selHostTopic" class="input-ctrl">
+              <option value="dossier01">Kahoot 1 — Dossier 01 : Environnement numérique, Recherche &amp; IA (25 Q.)</option>
+              <option value="dossier02" selected>Kahoot 2 — Dossier 02 : Cybersécurité, Vie privée &amp; Poste partagé (25 Q.)</option>
+              <option value="all">Révision croisée — Dossiers 01 + 02 réunis (50 Q.)</option>
+            </select>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label for="selHostCount">Nombre de questions :</label>
+              <select id="selHostCount" class="input-ctrl">
+                <option value="full" selected>Toutes les questions du dossier</option>
+                <option value="20">20 questions tirées au sort</option>
+                <option value="15">15 questions tirées au sort (~15 min)</option>
+                <option value="10">10 questions tirées au sort (Flash)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="selHostTime">Temps max par question :</label>
+              <select id="selHostTime" class="input-ctrl">
+                <option value="35" selected>35 secondes (Équilibré — Recommandé)</option>
+                <option value="40">40 secondes (Confort lecture)</option>
+                <option value="45">45 secondes (Confort DYS)</option>
+                <option value="30">30 secondes (Dynamique)</option>
+                <option value="25">25 secondes (Révision rapide)</option>
+              </select>
+            </div>
+          </div>
+          <div style="font-size:12.8px; color:var(--muted); margin:-4px 0 12px;">
+            Astuce rythme : le compte à rebours s'arrête automatiquement dès que tous les élèves connectés ont répondu (sans attendre la fin des 35 s).
+          </div>
+          <button type="button" class="btn-big btn-blue" id="btnCreateRoom" onclick="createLiveRoom()">Générer un Code PIN au tableau &rarr;</button>
+        </div>
+
+        <div class="panel" style="padding:18px 22px;">
+          <h3 style="margin:0 0 6px; font-size:17px;">Réviser tout seul à ton rythme ?</h3>
+          <p style="margin:0 0 10px; font-size:14px; color:var(--muted);">Choisis le dossier à travailler en autonomie (questions et réponses mélangées à chaque essai) :</p>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="selSoloTopic" style="font-size:13.5px;">Dossier à réviser :</label>
+            <select id="selSoloTopic" class="input-ctrl" style="font-size:14.5px; padding:9px 12px;">
+              <option value="dossier01">Dossier 01 — Environnement numérique, Recherche &amp; IA (25 Q.)</option>
+              <option value="dossier02" selected>Dossier 02 — Cybersécurité, Vie privée &amp; Poste partagé (25 Q.)</option>
+              <option value="mix15">Série rapide — 15 questions croisées (Dossiers 01 + 02)</option>
+            </select>
+          </div>
+          <button type="button" class="btn-big btn-outline" onclick="startSoloPractice()">Lancer l'entraînement Solo &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. SALLE D'ATTENTE PROFESSEUR (LOBBY HÔTE) ==================== -->
+  <section id="viewHostLobby" class="hidden">
+    <div class="host-pin-banner">
+      <div style="flex:1; min-width:260px;">
+        <div style="font-size:13px; font-weight:700; color:var(--accent); margin-bottom:4px;">1. OUVRE LE PORTAIL AR WAREMME &rarr; GRAND QUIZ KAHOOT</div>
+        <div style="font-size:clamp(20px, 2.5vw, 28px); font-weight:800; color:var(--text);">m365-manager.github.io/arw</div>
+        <div style="font-size:15px; color:var(--muted); margin-top:6px;">2. Connecte-toi avec ton compte élève et entre ce Code PIN à 6 chiffres !</div>
+      </div>
+      <div class="giant-pin-box">
+        <div class="giant-pin-label">CODE PIN DE LA SALLE</div>
+        <div class="giant-pin-digits" id="hostLobbyPin">000 000</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <h2 style="margin:0; font-size:22px;" id="hostPlayerCountLabel">0 élève connecté — En attente des joueurs...</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="k-btn k-btn-soft" onclick="openPinResetDialog()">Un élève a oublié son code à 4 chiffres ?</button>
+          <button type="button" class="btn-big btn-green" style="width:auto; padding:12px 26px;" id="btnHostStartGame" onclick="hostAction('next_question')">Démarrer la Question 1 &rarr;</button>
+        </div>
+      </div>
+
+      <div class="players-wall" id="hostPlayersWall">
+        <span style="color:var(--muted);">Les prénoms des élèves apparaissent ici en direct dès qu'ils valident le Code PIN...</span>
+      </div>
+      <div style="font-size:13px; color:var(--muted);">Astuce enseignant : clique sur « &times; » à côté d'un pseudo si tu souhaites retirer un pseudo fantaisiste.</div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. SALLE D'ATTENTE ÉLÈVE ==================== -->
+  <section id="viewPlayerLobby" class="hidden">
+    <div class="panel" style="text-align:center; max-width:640px; margin:20px auto; padding:34px 24px;">
+      <div style="font-size:48px; margin-bottom:10px;" aria-hidden="true">&#x1F680;</div>
+      <span class="kicker">CONNECTÉ À LA SALLE EN DIRECT</span>
+      <h1 style="margin:6px 0 10px; font-size:28px;" id="playerWelcomeTitle">Bienvenue !</h1>
+      <p style="font-size:17px; color:var(--muted); margin:0 0 16px;">Tu es bien inscrit(e) dans la partie ! Regarde le tableau : la Question 1 va s'afficher automatiquement sur ton écran dès le top départ de M. Duchateau.</p>
+      <div class="stat-chip" style="font-size:15px; padding:8px 16px;" id="playerLobbyCount">Joueurs prêts dans la classe : 1</div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. ÉCRAN QUESTION & RÉVÉLATION (MULTIJOUEUR PROF & ÉLÈVE + SOLO) ==================== -->
+  <section id="viewGameQuestion" class="hidden">
+    <div class="quiz-top-meta">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="cat-pill" id="liveQCounter">Question 1 / 18</span>
+        <span class="cat-pill" id="liveQCat" style="background:#0E2744; border-color:#38BDF8; color:#BAE6FD;">Cybersécurité</span>
+        <span class="cat-pill" id="liveAnsCountChip" style="background:#14532D; border-color:#4ADE80; color:#DCFCE7;">Réponses : 0 / 0</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="timer-circle" id="liveTimerBox">35</div>
+        <button type="button" class="hud-btn hidden" id="btnHostCloseNow" onclick="hostAction('reveal_now')">Clôturer maintenant</button>
+        <button type="button" class="btn-big btn-purple hidden" style="width:auto; min-height:42px; padding:8px 18px;" id="btnHostToLb" onclick="hostAction('show_leaderboard')">Classement &rarr;</button>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <h2 class="question-text" id="liveQText">Question...</h2>
+    </div>
+
+    <!-- GRAPHIQUE EN BARRES DES RÉPONSES DE LA CLASSE (AFFICHÉ À LA RÉVÉLATION) -->
+    <div id="hostBarsChart" class="bars-chart hidden" aria-label="Répartition des réponses de la classe"></div>
+
+    <!-- ÉTAT ATTENTE ÉLÈVE APRÈS CLIC -->
+    <div id="playerWaitingBanner" class="panel hidden" style="text-align:center; margin-bottom:16px; border-color:var(--accent);">
+      <div style="font-size:20px; font-weight:800; color:var(--accent); margin-bottom:4px;">Réponse envoyée ! Croise les doigts...</div>
+      <div style="color:var(--muted);" id="playerWaitingSub">En attente de la fin du chronomètre ou des derniers camarades.</div>
+    </div>
+
+    <!-- INDICATION DISCRÈTE SI L'ÉLÈVE ÉTAIT EN PAUSE AUTO (2 QUESTIONS SANS CLIC) -->
+    <div id="playerAfkNotice" class="afk-notice hidden">Pause automatique (2 questions sans clic) — Clique sur une réponse pour revenir dans le décompte en direct !</div>
+
+    <!-- LES 4 TUILES KAHOOT -->
+    <div class="answers-grid" id="liveAnswersGrid"></div>
+
+    <!-- BANNIÈRE RÉSULTAT & EXPLICATION PÉDAGOGIQUE -->
+    <div id="liveFeedbackBox" class="feedback-banner hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:20px; font-weight:bold; margin-bottom:6px;">
+        <span id="liveFbTitle">Résultat</span>
+        <span id="liveFbRankOrPts"></span>
+      </div>
+      <div id="liveFbExp" style="font-size:16px; color:var(--text);"></div>
+      <div id="liveCourseRefBox"></div>
+      <div id="soloNextWrap" class="hidden" style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn-big btn-purple" style="max-width:260px;" onclick="soloNextQuestion()">Question suivante &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. CLASSEMENT INTERMÉDIAIRE (ENTRE DEUX QUESTIONS) ==================== -->
+  <section id="viewLeaderboard" class="hidden">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <div>
+          <span class="kicker">CLASSEMENT EN DIRECT</span>
+          <h2 style="margin:0; font-size:25px;" id="lbHeading">Top de la classe après la question 1</h2>
+        </div>
+        <button type="button" class="btn-big btn-purple hidden" style="width:auto; padding:12px 24px;" id="btnHostNextQ" onclick="hostAction('next_question')">Question suivante &rarr;</button>
+      </div>
+
+      <div id="playerLbPersonal" class="feedback-banner fb-ok hidden" style="margin-bottom:14px; font-weight:bold; font-size:18px;"></div>
+      <div class="lb-list" id="lbRowsContainer"></div>
+      <details id="lbHostExtraWrap" class="lb-more-roster hidden">
+        <summary id="lbHostExtraSummary">Autres joueurs dans la salle</summary>
+        <div class="lb-list" id="lbHostExtraRows" style="margin:10px 0 0;"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== 6. GRAND PODIUM FINAL ==================== -->
+  <section id="viewFinalPodium" class="hidden">
+    <div class="panel" style="text-align:center;">
+      <span class="kicker">FIN DE LA PARTIE — PODIUM OFFICIEL AR WAREMME</span>
+      <h1 style="margin:4px 0 8px; font-size:30px;" id="finalHeadline">Podium Final de la Classe !</h1>
+      <p style="margin:0 auto 12px; color:var(--muted); max-width:640px;" id="finalSubline"></p>
+
+      <div class="podium-3" id="podiumBoxes"></div>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:18px 0;">
+        <button type="button" class="btn-big btn-blue hidden" style="width:auto; padding:10px 20px;" id="btnExportCsv" onclick="exportResultsCsv()">&#x2B07; Exporter les scores de la classe (.csv)</button>
+        <a href="https://archipel-azerty-pro.arw-fmttn.workers.dev/" class="btn-big btn-green" style="width:auto; padding:10px 22px;">Lancer Archipel d'AZERTY &rarr;</a>
+        <button type="button" class="btn-big btn-outline" style="width:auto; padding:10px 20px;" onclick="resetToHome()">Nouvelle partie / Accueil Quiz</button>
+      </div>
+
+      <div id="finalCourseReview" style="text-align:left; margin-top:18px;"></div>
+
+      <div style="text-align:left; margin-top:20px;">
+        <h3 style="margin:0 0 10px;">Classement complet</h3>
+        <div class="lb-list" id="finalFullList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- GARDE ANTI-RETOUR : CONFIRMATION AVANT DE QUITTER UNE PARTIE EN COURS -->
+<dialog id="leaveGuardDialog" class="k-dialog" aria-labelledby="lgTitle">
+  <h2 id="lgTitle">Ta partie est toujours en cours</h2>
+  <p id="lgText">—</p>
+  <div class="k-dlg-actions" id="lgActions"></div>
+</dialog>
+
+<!-- CODE À 4 CHIFFRES OUBLIÉ : RÉINITIALISATION RAPIDE SANS QUITTER LA PARTIE -->
+<dialog id="pinResetDialog" class="k-dialog" aria-labelledby="prTitle">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+    <h2 id="prTitle" style="margin:0;">Code à 4 chiffres oublié</h2>
+    <button type="button" class="k-btn k-btn-ghost k-btn-sm" onclick="closePinResetDialog()">Fermer</button>
+  </div>
+  <p>Tape au moins 2 lettres du nom ou du prénom de l'élève. Après la réinitialisation, il se reconnecte et choisit tout de suite un nouveau code.</p>
+  <input type="text" id="prSearch" class="input-ctrl" placeholder="Ex. : adam, carla…" autocomplete="off" oninput="renderPinResetResults()">
+  <ul class="pr-results" id="prResults"></ul>
+  <div class="pr-status hidden" id="prStatus" role="status"></div>
+</dialog>
+
+<div class="k-toast hidden" id="kToast" role="status"></div>
+
+<script>
+const API_BASE = "https://kahoot-live.arw-fmttn.workers.dev";
+const WS_BASE = "wss://kahoot-live.arw-fmttn.workers.dev";
+const SHAPES = ["\u25B2", "\u25C6", "\u25CF", "\u25A0"];
+
+const QUESTIONS_DB = [
+  {
+    "id": 101,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Sauvegarde & Fichiers",
+    "q": "Ton document a déjà été enregistré une première fois. Que fait le raccourci « Ctrl + S » ?",
+    "ok": "Il met à jour ce même fichier sans redemander le dossier.",
+    "wrong": [
+      "Il ouvre une fenêtre pour choisir un autre nom et un autre dossier.",
+      "Il garde le texte uniquement dans la mémoire vive (RAM) du PC.",
+      "Il crée une nouvelle copie numérotée à côté de l'ancien fichier."
+    ],
+    "exp": "« Enregistrer sous » sert la première fois pour choisir le dossier et le nom (ou créer une copie ailleurs). Ensuite, « Ctrl + S » (Enregistrer) met à jour ce même fichier instantanément."
+  },
+  {
+    "id": 102,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Extensions de fichiers",
+    "q": "Quel format garantit que la mise en page d'un document écrit ne bougera sur aucun ordinateur ?",
+    "ok": "Le format .pdf, qui fige la présentation comme une feuille imprimée.",
+    "wrong": [
+      "Le format .docx, qui verrouille automatiquement les polices et marges.",
+      "Le format .txt, qui conserve les tableaux, titres et couleurs intacts.",
+      "Le format .png, qui est prévu pour les documents écrits de dix pages."
+    ],
+    "exp": "Le format .pdf fige la mise en page sur tous les écrans. Un fichier .docx reste modifiable (et peut bouger si une police manque), .txt ne garde que du texte brut sans mise en forme, et .png est une image."
+  },
+  {
+    "id": 103,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Raccourcis & Rangement",
+    "q": "Comment déplacer un fichier de « Téléchargements » vers ton dossier personnel sans laisser de doublon ?",
+    "ok": "Faire Ctrl + X (Couper) sur le fichier, puis Ctrl + V (Coller).",
+    "wrong": [
+      "Faire Ctrl + C (Copier) sur le fichier, puis Ctrl + V (Coller).",
+      "Faire Ctrl + X (Couper) sur le fichier, puis appuyer sur Ctrl + S.",
+      "Faire un clic droit « Créer un raccourci » vers ton dossier personnel."
+    ],
+    "exp": "« Ctrl + C » laisse une copie dans Téléchargements, et un raccourci ne déplace pas le vrai fichier ! « Ctrl + X » (Couper) suivi de « Ctrl + V » (Coller) déplace le fichier proprement."
+  },
+  {
+    "id": 104,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Clavier AZERTY belge",
+    "q": "Sur le clavier AZERTY belge, comment écrire le 3e symbole en bas à droite d'une touche (comme @ ou €) ?",
+    "ok": "Maintenir la touche « Alt Gr » (à droite d'Espace) + la touche.",
+    "wrong": [
+      "Maintenir la touche « Maj » (Shift) enfoncée + la touche.",
+      "Activer la touche « Verr. Maj » (cadenas) avant de taper la touche.",
+      "Maintenir la touche « Alt » seule (à gauche d'Espace) + la touche."
+    ],
+    "exp": "Sur un clavier belge : appuyer seul écrit le symbole en bas à gauche ; « Maj » écrit celui du haut ; « Alt Gr » (à droite d'Espace, et non « Alt » à gauche !) écrit le 3e symbole en bas à droite."
+  },
+  {
+    "id": 105,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Touches d'effacement",
+    "q": "Ton curseur clignote dans « Info|rmatique », entre le « o » et le « r ». Que fait la touche « Suppr » ?",
+    "ok": "Elle efface la lettre « r » placée juste à droite du curseur.",
+    "wrong": [
+      "Elle efface la lettre « o » placée juste à gauche du curseur.",
+      "Elle efface toute la fin du mot (« rmatique ») d'un seul coup.",
+      "Elle efface le mot « Informatique » entier sur la ligne."
+    ],
+    "exp": "« Retour arrière » (flèche ← au-dessus d'Entrée) efface à gauche du curseur (« o »), tandis que « Suppr » (Delete) efface le caractère situé juste à droite (« r »)."
+  },
+  {
+    "id": 106,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Annuler une erreur",
+    "q": "Par erreur, tu sélectionnes tout ton texte non enregistré et tu l'effaces ! Que faire immédiatement ?",
+    "ok": "Appuyer sur « Ctrl + Z » pour annuler la dernière action.",
+    "wrong": [
+      "Appuyer sur « Ctrl + S » pour recharger la version précédente.",
+      "Appuyer sur « Ctrl + V » pour recoller le texte effacé.",
+      "Fermer Bloc-notes sans enregistrer puis rouvrir le fichier."
+    ],
+    "exp": "Surtout pas « Ctrl + S » (qui enregistrerait la page vide !) ni fermer sans enregistrer. « Ctrl + Z » annule immédiatement la fausse manipulation et fait réapparaître ton texte."
+  },
+  {
+    "id": 107,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Explorateur Windows",
+    "q": "Tu as enregistré ton fichier Bloc-notes sans regarder dans quel dossier il est allé. Comment le retrouver ?",
+    "ok": "Chercher son nom ou « .txt » dans l'Explorateur et trier par date.",
+    "wrong": [
+      "Regarder uniquement sur le Bureau où Windows range tout par défaut.",
+      "Ouvrir un Bloc-notes vide et faire « Ctrl + Z » pour le rappeler.",
+      "Consulter l'historique du navigateur Web pour voir les fichiers du PC."
+    ],
+    "exp": "L'historique du navigateur ne montre que les sites Web, et « Ctrl + Z » n'agit plus une fois le logiciel fermé. Dans l'Explorateur Windows, chercher « .txt » ou trier les fichiers récents par date le retrouve aussitôt."
+  },
+  {
+    "id": 108,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Mémoires de l'ordinateur",
+    "q": "Tu tapes un texte dans Bloc-notes sans encore l'avoir enregistré. Où se trouve-t-il à cet instant ?",
+    "ok": "Dans la mémoire vive (RAM), qui se vide si le PC s'éteint.",
+    "wrong": [
+      "Sur le disque SSD, dans un dossier permanent de Windows.",
+      "Dans la mémoire morte (ROM), qui résiste aux coupures de courant.",
+      "Dans la carte graphique (GPU), tant qu'il est affiché à l'écran."
+    ],
+    "exp": "Tant que tu n'as pas enregistré sur le disque SSD, ton travail en cours réside uniquement dans la mémoire vive (RAM), une mémoire temporaire qui s'efface dès qu'il n'y a plus de courant."
+  },
+  {
+    "id": 109,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Mémoire morte (ROM) vs RAM",
+    "q": "Quand tu allumes un PC éteint, quelle mémoire contient déjà les premières instructions de démarrage ?",
+    "ok": "La mémoire morte (ROM), gravée en usine et permanente.",
+    "wrong": [
+      "La mémoire vive (RAM), qui a gardé le dernier démarrage.",
+      "Le processeur (CPU), qui stocke tous les logiciels du PC.",
+      "La mémoire cache du navigateur Web installée dans Windows."
+    ],
+    "exp": "À l'extinction, la RAM est totalement vide. C'est la mémoire morte (ROM), non volatile et gravée en usine, qui réveille les composants avant de charger Windows depuis le disque SSD."
+  },
+  {
+    "id": 110,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Système d'exploitation",
+    "q": "Quel est le rôle d'un système d'exploitation comme Windows ?",
+    "ok": "Coordonner le matériel de l'ordinateur et faire tourner les logiciels.",
+    "wrong": [
+      "Servir uniquement à rédiger et imprimer des documents texte.",
+      "Remplacer le moteur de recherche pour trouver des sites Web.",
+      "Stocker physiquement les fichiers comme une pièce matérielle du PC."
+    ],
+    "exp": "Windows est le logiciel principal (« chef d'orchestre ») qui fait communiquer le matériel (clavier, écran, RAM, SSD) avec toutes tes applications (Bloc-notes, navigateur, jeux)."
+  },
+  {
+    "id": 111,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Composants & Corps humain",
+    "q": "Dans l'analogie avec le corps humain, quel composant joue le rôle du « système nerveux » reliant tout le PC ?",
+    "ok": "La carte mère, sur laquelle tous les composants communiquent.",
+    "wrong": [
+      "Le processeur (CPU), qui exécute les calculs et les ordres.",
+      "Le bloc d'alimentation, qui fournit le courant électrique.",
+      "Le disque SSD, qui conserve durablement tous les dossiers."
+    ],
+    "exp": "Le processeur (CPU) est le cerveau, l'alimentation est le cœur, le disque SSD est la mémoire à long terme, et la carte mère est le système nerveux qui relie tous les organes entre eux."
+  },
+  {
+    "id": 112,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Rôle des composants",
+    "q": "Dans un jeu vidéo 3D, quel composant de l'unité centrale calcule très vite l'affichage des images ?",
+    "ok": "La carte graphique (GPU), dédiée aux calculs visuels.",
+    "wrong": [
+      "L'écran (moniteur), qui calcule lui-même la 3D avant affichage.",
+      "La mémoire vive (RAM), chargée de dessiner chaque pixel.",
+      "La carte mère, qui remplace le processeur pour la vidéo."
+    ],
+    "exp": "L'écran n'est qu'un périphérique de sortie qui affiche l'image reçue. C'est la carte graphique (GPU) qui effectue les millions de calculs nécessaires au rendu visuel 3D."
+  },
+  {
+    "id": 113,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Périphériques",
+    "q": "Lequel de ces quatre appareils est un périphérique MIXTE (à la fois d'entrée et de sortie) ?",
+    "ok": "Un casque avec microphone pour écouter et parler en ligne.",
+    "wrong": [
+      "Un scanner qui numérise une feuille papier vers l'ordinateur.",
+      "Une webcam qui filme ton visage pendant un appel vidéo.",
+      "Un projecteur avec haut-parleur diffusant un film au tableau."
+    ],
+    "exp": "Le casque-micro fait sortir le son vers tes oreilles (sortie) ET entrer ta voix vers le PC (entrée). Scanner et webcam sont des entrées pures ; le projecteur avec son reste une sortie pure."
+  },
+  {
+    "id": 114,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Navigateur vs Moteur",
+    "q": "Laquelle de ces affirmations distingue correctement un navigateur Web et un moteur de recherche ?",
+    "ok": "Edge et Firefox sont des navigateurs ; Qwant Junior est un moteur.",
+    "wrong": [
+      "Chrome et Qwant Junior sont deux moteurs installés sur le PC.",
+      "Edge est un moteur de recherche ; Qwant Junior est un navigateur.",
+      "Le navigateur cherche des mots-clés ; le moteur ouvre les fichiers."
+    ],
+    "exp": "Le navigateur (Edge, Firefox, Chrome, Safari) est le logiciel qui affiche les pages Web ; le moteur de recherche (Qwant Junior, DuckDuckGo, Google) est un site qui cherche des pages par mots-clés."
+  },
+  {
+    "id": 115,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Citer une source",
+    "q": "Tu trouves un article sur Vikidia grâce à Qwant Junior. Que dois-tu citer comme source ?",
+    "ok": "Le site « Vikidia » et l'adresse URL exacte de l'article lu.",
+    "wrong": [
+      "Le nom « Qwant Junior » et l'adresse « www.qwantjunior.com ».",
+      "L'adresse URL de la page de résultats affichée par Qwant Junior.",
+      "Uniquement le titre de l'article, sans indiquer aucune adresse URL."
+    ],
+    "exp": "Qwant Junior ou Google n'a pas écrit l'article : c'est seulement l'outil de recherche ! On cite toujours le site auteur (Vikidia) accompagné de l'URL précise de la page consultée."
+  },
+  {
+    "id": 116,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Moteur de recherche",
+    "q": "Quel est le vrai point fort d'un moteur comme Qwant Junior par rapport aux moteurs publicitaires ?",
+    "ok": "Il ne crée pas de profil publicitaire et filtre les contenus.",
+    "wrong": [
+      "Il affiche uniquement des articles vérifiés par des professeurs.",
+      "Il place toujours la vérité scientifique en tout premier résultat.",
+      "Il sécurise automatiquement les sites non chiffrés en « http:// »."
+    ],
+    "exp": "Qwant Junior respecte ta vie privée et écarte les contenus inadaptés, mais aucun moteur ne garantit que chaque page dit vrai : il faut toujours croiser plusieurs sources fiables."
+  },
+  {
+    "id": 117,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Mots-clés efficaces",
+    "q": "Quelle requête cherche l'animal « jaguar » en écartant efficacement la marque de voiture ?",
+    "ok": "jaguar félin alimentation -voiture",
+    "wrong": [
+      "Parle-moi de l'animal jaguar et surtout pas de la voiture",
+      "\"jaguar sans voiture\" alimentation félin",
+      "jaguar félin alimentation +sans +voiture"
+    ],
+    "exp": "Écrire une longue phrase avec « pas de la voiture » fait ressortir le mot « voiture » ! Des mots-clés courts avec le tiret collé « -voiture » excluent réellement les pages automobiles."
+  },
+  {
+    "id": 118,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Fiabilité d'une source",
+    "q": "Un site marchand vante ses lunettes « anti-fatigue écran » dans un article sans faute. Est-il fiable ?",
+    "ok": "Non : il veut vendre, il faut croiser avec un site neutre.",
+    "wrong": [
+      "Oui, car le texte n'a aucune faute et cite des chiffres précis.",
+      "Oui, dès que l'adresse du site affiche un cadenas « https:// ».",
+      "Oui, s'il figure parmi les trois premiers résultats du moteur."
+    ],
+    "exp": "Ni l'orthographe soignée, ni le cadenas HTTPS, ni la 1re place sur un moteur (parfois payée) ne prouvent l'objectivité. Vérifie toujours l'intention de l'auteur (informer ou vendre ?) sur un site indépendant."
+  },
+  {
+    "id": 119,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Analyse personnelle",
+    "q": "Dans une recherche documentaire, comment rédiger correctement la partie « Analyse personnelle » ?",
+    "ok": "Croiser les infos utiles et expliquer avec tes propres mots.",
+    "wrong": [
+      "Copier un paragraphe du site en remplaçant trois mots par des synonymes.",
+      "Coller mot à mot le résumé du site en ajoutant son URL dessous.",
+      "Générer un paragraphe par IA et le coller comme analyse personnelle."
+    ],
+    "exp": "Contrairement à la collecte brute où un extrait sourcé est permis, l'analyse personnelle exige une vraie reformulation avec tes propres mots (changer trois mots reste du copier-coller)."
+  },
+  {
+    "id": 120,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Programme fixe vs IA",
+    "q": "Lequel de ces quatre systèmes fonctionne réellement grâce à de l'Intelligence Artificielle ?",
+    "ok": "Une application qui reconnaît un visage ou traduit une phrase.",
+    "wrong": [
+      "Une caisse qui additionne les prix et calcule la monnaie exacte.",
+      "Un détecteur qui sonne dès que son capteur repère de la fumée.",
+      "Un thermostat qui coupe le chauffage dès qu'il fait 20 °C."
+    ],
+    "exp": "La caisse, le détecteur et le thermostat obéissent à une règle fixe programmée à l'avance. L'IA, elle, a appris par entraînement sur des millions d'exemples variés."
+  },
+  {
+    "id": 121,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Couches du Deep Learning",
+    "q": "Dans quel ordre un réseau de neurones (Deep Learning) analyse-t-il une photo de chat ?",
+    "ok": "Pixels → Formes simples → Détails (museau, oreilles) → Probabilité.",
+    "wrong": [
+      "Silhouette entière → Détails du chat → Formes simples → Pixels.",
+      "Nom du fichier → Recherche Web → Détails du chat → Certitude 100 %.",
+      "Formes simples → Probabilité finale → Couleurs → Détails des oreilles."
+    ],
+    "exp": "Un réseau de neurones part toujours du plus petit élément vers le plus complexe : 1) pixels → 2) contours et formes → 3) détails précis → 4) estimation en pourcentage (ex. « 98 % chat »)."
+  },
+  {
+    "id": 122,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Données d'entraînement",
+    "q": "Une IA entraînée sur 50 000 vélos de jour ne reconnaît pas un vélo la nuit sous la pluie. Pourquoi ?",
+    "ok": "Ses photos d'entraînement manquaient de variété (nuit, pluie, reflets).",
+    "wrong": [
+      "50 000 photos est un nombre trop grand qui sature sa mémoire.",
+      "Une IA visuelle ne reconnaît que des dessins et pas de vraies photos.",
+      "L'obscurité provoque une erreur de syntaxe dans son prompt texte."
+    ],
+    "exp": "Une IA ne généralise bien que si ses exemples d'entraînement couvrent des conditions variées (angles, météo, éclairage). Sans exemples de nuit, elle échoue."
+  },
+  {
+    "id": 123,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Méthode RoTaConFor",
+    "q": "Dans « En tant que professeur de sciences, explique le cycle de l'eau simplement pour un élève de 12 ans, en 3 points », qu'est « simplement pour un élève de 12 ans » ?",
+    "ok": "La Contrainte (niveau et vocabulaire exigés).",
+    "wrong": [
+      "Le Rôle (expert incarné par l'IA).",
+      "La Tâche (action principale à réaliser).",
+      "Le Format (présentation visuelle demandée)."
+    ],
+    "exp": "Dans RoTaConFor : Rôle = « En tant que professeur de sciences », Tâche = « explique le cycle de l'eau », Contrainte = « simplement pour un élève de 12 ans », Format = « en 3 points »."
+  },
+  {
+    "id": 124,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Hallucinations de l'IA",
+    "q": "Pourquoi une IA générative peut-elle inventer une fausse date avec assurance (« hallucination ») ?",
+    "ok": "Elle prédit les mots les plus probables sans savoir vérifier la vérité.",
+    "wrong": [
+      "Elle copie en direct le premier forum non vérifié trouvé sur Internet.",
+      "Un prompt court l'oblige techniquement à fusionner deux vrais livres.",
+      "Elle attend qu'on lui demande « Es-tu sûre ? » pour dire la vérité."
+    ],
+    "exp": "Une IA générative assemble la suite de mots statistiquement la plus plausible, pas des faits certifiés. Même si elle confirme « Oui, j'en suis sûre », il faut vérifier sur une source fiable !"
+  },
+  {
+    "id": 125,
+    "cat": "dossier01",
+    "catLabel": "Dossier 01 — Biais algorithmique",
+    "q": "Entraînée sur d'anciens CV surtout masculins, une IA écarte les candidatures féminines. Comment nomme-t-on ce défaut ?",
+    "ok": "Un biais algorithmique lié à des données d'entraînement déséquilibrées.",
+    "wrong": [
+      "Une hallucination causée par une invention aléatoire d'informations.",
+      "Une règle fixe écrite volontairement dans le code par un développeur.",
+      "Un oubli du Format dans le prompt RoTaConFor de l'entreprise."
+    ],
+    "exp": "Ce n'est ni un fait inventé (hallucination) ni une consigne codée à la main : l'IA a reproduit une inégalité présente dans ses archives d'entraînement. C'est un biais algorithmique."
+  },
+  {
+    "id": 201,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Règles de nommage",
+    "q": "Quel nom de sous-dossier respecte toutes les règles de nommage vues en classe ?",
+    "ok": "02_Mission-Cybersecurite",
+    "wrong": [
+      "02_Mission-Cybersécurité",
+      "2_Mission-Cybersecurite",
+      "02_Mission Cybersecurite"
+    ],
+    "exp": "Quatre règles ensemble : le zéro devant le chiffre (« 02_ » pour le tri), le tiret bas « _ », le tiret « - » à la place des espaces, et aucun caractère accentué."
+  },
+  {
+    "id": 202,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Espaces et accents",
+    "q": "Pourquoi évite-t-on les espaces et les accents (é, à, ç) dans le nom d'un fichier informatique ?",
+    "ok": "Un lien Web peut être coupé par l'espace et mal décoder l'accent (Ã©).",
+    "wrong": [
+      "Windows refuse d'enregistrer sur le SSD un nom contenant un accent.",
+      "Les accents cachent automatiquement l'extension finale du fichier.",
+      "Un espace dans le nom bloque les raccourcis Ctrl + X et Ctrl + V."
+    ],
+    "exp": "Dès qu'un fichier passe sur un serveur ou dans une adresse Web, les espaces deviennent « %20 » (ou coupent le lien) et les accents peuvent devenir illisibles (« Ã© »)."
+  },
+  {
+    "id": 203,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Rangement sur PC partagé",
+    "q": "Ton avatar « .svg » vient d'arriver dans « Téléchargements ». Comment le ranger proprement ?",
+    "ok": "Ctrl + X puis Ctrl + V dans ton sous-dossier 02_Mission-Cybersecurite.",
+    "wrong": [
+      "Ctrl + C puis Ctrl + V dans ton sous-dossier 02_Mission-Cybersecurite.",
+      "Ctrl + X depuis Téléchargements puis Ctrl + V à la racine de Documents.",
+      "Double-cliquer sur l'image puis faire Ctrl + S dans le navigateur."
+    ],
+    "exp": "« Ctrl + C » laisserait ton fichier visible dans Téléchargements pour l'élève suivant ! On coupe (« Ctrl + X ») et on colle (« Ctrl + V ») dans « 02_Mission-Cybersecurite »."
+  },
+  {
+    "id": 204,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Avatar anonyme",
+    "q": "Pourquoi utiliser un avatar dessiné plutôt que ta vraie photo sur un jeu ou un réseau social ?",
+    "ok": "Il te représente sans exposer ton visage aux copies ou faux comptes.",
+    "wrong": [
+      "Une vraie photo est sans risque dès que ton compte est en mode Privé.",
+      "Un avatar coupe aussi automatiquement le GPS de ton téléphone.",
+      "Un visage n'est reconnaissable que si ton nom complet est écrit dessous."
+    ],
+    "exp": "Même en compte Privé, un abonné peut faire une capture d'écran pour créer un faux profil ou un montage moqueur. L'avatar protège ton vrai visage."
+  },
+  {
+    "id": 205,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Formats .svg vs .png",
+    "q": "Pourquoi un avatar « .svg » reste-t-il parfaitement net agrandi à 400 %, contrairement au « .png » ?",
+    "ok": "Le .svg est vectoriel : il recalcule mathématiquement les formes sans pixels.",
+    "wrong": [
+      "Le .svg contient quatre fois plus de petits pixels qu'une image .png.",
+      "Le .png compresse l'image alors que le .svg garde tous les pixels intacts.",
+      "Le .svg est conçu pour les photos d'appareil, le .png pour les logos."
+    ],
+    "exp": "Le .svg (vectoriel) trace des courbes mathématiques nettes à toute taille (idéal pour avatars et logos). Le .png (matriciel, en grille de pixels) devient flou en escalier quand on zoome fort."
+  },
+  {
+    "id": 206,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Identité numérique & E-réputation",
+    "q": "Quelle différence y a-t-il entre « identité numérique » et « e-réputation » ?",
+    "ok": "L'identité réunit tes traces ; l'e-réputation est l'avis des autres.",
+    "wrong": [
+      "L'identité est ton vrai nom ; l'e-réputation désigne tes pseudonymes.",
+      "L'identité vient des autres ; l'e-réputation vient uniquement de tes posts.",
+      "L'identité est l'historique du PC ; l'e-réputation concerne les jeux."
+    ],
+    "exp": "Toutes les traces laissées en ligne (profils, photos, likes, mentions) forment ton identité numérique ; l'opinion que les autres se forgent à partir de ces traces est ton e-réputation."
+  },
+  {
+    "id": 207,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Données sensibles",
+    "q": "En bio publique, « Leo_74 » écrit : « 1re à Waremme, bus de 15h45 à la gare ». Est-il anonyme ?",
+    "ok": "Non : recouper l'école et l'horaire suffit à le localiser.",
+    "wrong": [
+      "Oui, tant que son nom de famille et son téléphone n'y sont pas.",
+      "Oui, tant qu'il refuse les demandes d'amis des inconnus.",
+      "Oui, car seuls ses abonnés peuvent voir la bio d'un profil."
+    ],
+    "exp": "Un pseudo ne protège plus dès qu'on sème des indices précis : croiser l'école, l'âge et l'horaire de sortie permet à un inconnu de localiser un élève."
+  },
+  {
+    "id": 208,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Loi belge & Réseaux sociaux",
+    "q": "En Belgique, dès quel âge un jeune peut-il créer seul un compte sur un réseau social sans l'accord parental ?",
+    "ok": "À partir de 13 ans (avec l'accord des parents avant 13 ans).",
+    "wrong": [
+      "À partir de 12 ans, dès l'entrée en 1re année secondaire.",
+      "À partir de 16 ans sur toute application ayant une messagerie.",
+      "À partir de 18 ans, âge de la majorité civile en Belgique."
+    ],
+    "exp": "En Belgique, la majorité numérique est fixée à 13 ans : avant 13 ans accomplis, l'autorisation des parents est légalement obligatoire pour s'inscrire."
+  },
+  {
+    "id": 209,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Droit à l'image",
+    "q": "Peux-tu publier la photo d'un camarade sans lui demander si ton compte est réglé en mode « Privé » ?",
+    "ok": "Non : son accord préalable reste obligatoire, même sur un compte privé.",
+    "wrong": [
+      "Oui : en mode Privé entre amis, le droit à l'image ne s'applique pas.",
+      "Oui, à condition de ne jamais écrire son prénom sous la publication.",
+      "Oui, si c'est une « story » temporaire qui disparaît après 24 heures."
+    ],
+    "exp": "Ni un compte Privé, ni l'absence de nom, ni une story 24h n'empêchent une capture d'écran. Le droit à l'image impose toujours d'avoir l'accord de la personne avant de publier."
+  },
+  {
+    "id": 210,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Autorisations d'application",
+    "q": "Une appli gratuite d'avatars réclame l'accès permanent à ton GPS, ton micro et tes contacts. Que faire ?",
+    "ok": "Refuser ces accès inutiles à sa fonction et couper le GPS des photos.",
+    "wrong": [
+      "Accepter, car les boutiques officielles vérifient déjà la vie privée.",
+      "Accepter, sinon une application mobile refuse toujours de démarrer.",
+      "Accepter le GPS, puisque tes réseaux sociaux sont déjà en mode Privé."
+    ],
+    "exp": "Règle de prudence : on n'accorde à une application que le strict minimum utile. Pour dessiner un avatar, ni ta position GPS, ni ton micro, ni tes contacts ne sont nécessaires."
+  },
+  {
+    "id": 211,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Mot de passe solide",
+    "q": "Sami Dupont (né en 2014, Waremme) crée un mot de passe. Lequel respecte toutes les règles belges ?",
+    "ok": "C@ctus_Rapide!94",
+    "wrong": [
+      "Sami_Waremme!2014",
+      "Azerty_123456!78",
+      "T!gre#84"
+    ],
+    "exp": "« Sami_Waremme!2014 » contient ses infos personnelles, « Azerty_123456!78 » utilise des suites évidentes, et « T!gre#84 » fait moins de 12 caractères. Seul « C@ctus_Rapide!94 » respecte tout !"
+  },
+  {
+    "id": 212,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Mot de passe unique",
+    "q": "Pourquoi est-il dangereux d'utiliser le même mot de passe de 16 caractères sur plusieurs sites ?",
+    "ok": "Si un seul site fuit, des robots testeront ce code sur tes autres comptes.",
+    "wrong": [
+      "Il n'y a aucun danger : à 16 caractères variés, un code résiste partout.",
+      "Réutiliser le même code affaiblit peu à peu le chiffrement HTTPS.",
+      "Deux sites ayant le même code échangent alors tes fichiers privés."
+    ],
+    "exp": "Si un petit site mal protégé subit une fuite de données, les pirates récupèrent ton mot de passe et des robots l'essaient aussitôt sur ta messagerie et tes réseaux : il faut un code différent par compte."
+  },
+  {
+    "id": 213,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — HTTP & Navigation privée",
+    "q": "Sur un Wi-Fi public, tu tapes ton mot de passe sur un site « http:// » en navigation privée. Es-tu protégé ?",
+    "ok": "Non : en « http:// », le mot de passe circule en clair sur le réseau.",
+    "wrong": [
+      "Oui : la navigation privée chiffre automatiquement la connexion Wi-Fi.",
+      "Oui, si tu refuses d'enregistrer le mot de passe dans le navigateur.",
+      "Non, mais seulement si tu as accepté tous les cookies du site."
+    ],
+    "exp": "La navigation privée n'efface que l'historique local sur ton PC : elle ne chiffre rien sur le réseau ! Sans « https:// », le mot de passe voyage en clair comme sur une carte postale."
+  },
+  {
+    "id": 214,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Piège du cadenas & URL",
+    "q": "Sur quel vrai site mène l'adresse avec cadenas « https://pegi.info.verif-compte.net/connexion » ?",
+    "ok": "Sur « verif-compte.net », qui imite PEGI avec un sous-domaine trompeur.",
+    "wrong": [
+      "Sur le site officiel « pegi.info », écrit juste après « https:// ».",
+      "Sur un portail officiel partagé entre PEGI et verif-compte.net.",
+      "Sur un site fiable, car un pirate ne peut pas obtenir de cadenas HTTPS."
+    ],
+    "exp": "Le vrai propriétaire se lit juste à gauche du premier « / » seul : ici « verif-compte.net » ! Et un site pirate peut très facilement afficher un cadenas HTTPS gratuit."
+  },
+  {
+    "id": 215,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Double extension piège",
+    "q": "Pourquoi ne faut-il jamais ouvrir une pièce jointe nommée « horaire_ecole.pdf.exe » ?",
+    "ok": "Seule la dernière extension (« .exe ») compte : c'est un programme.",
+    "wrong": [
+      "Aucun risque : comme « .pdf » est devant, il s'ouvre comme un simple PDF.",
+      "Il suffit d'effacer « .exe » du nom pour le transformer en vrai PDF sûr.",
+      "Tant que la messagerie est en HTTPS, une pièce jointe est sans virus."
+    ],
+    "exp": "C'est toujours le suffixe après le dernier point qui compte : « .exe » lance un programme sur l'ordinateur (souvent un virus déguisé en document PDF)."
+  },
+  {
+    "id": 216,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Poste partagé en classe",
+    "q": "Sur un PC de classe, pourquoi fermer le navigateur avec la croix « × » ne te déconnecte-t-il pas ?",
+    "ok": "Le cookie de session garde souvent ton compte ouvert sur ce PC.",
+    "wrong": [
+      "La croix déconnecte ton compte mais garde l'adresse dans l'historique.",
+      "Refuser d'enregistrer le mot de passe suffit à couper la session.",
+      "Éteindre l'écran après la croix ferme toutes les sessions Web."
+    ],
+    "exp": "Refuser d'enregistrer le mot de passe ne coupe pas une session déjà ouverte ! Sur un poste partagé, il faut toujours cliquer sur « Se déconnecter » et nettoyer les traces."
+  },
+  {
+    "id": 217,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Cookies et historique",
+    "q": "Quel est l'effet réel quand tu effaces l'historique et les cookies du navigateur sur le PC de classe ?",
+    "ok": "Cela ferme tes sessions et efface les traces sur ce PC uniquement.",
+    "wrong": [
+      "Cela supprime aussi les photos et messages que tu as publiés en ligne.",
+      "Cela vide en même temps ton dossier personnel dans « Documents ».",
+      "Cela efface ta visite sur les serveurs Internet des sites consultés."
+    ],
+    "exp": "Vider cookies et historique nettoie uniquement le navigateur local de ce PC (ce qui te protège de l'élève suivant), sans rien effacer dans « Documents » ni sur Internet."
+  },
+  {
+    "id": 218,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Touche Suppr & Corbeille",
+    "q": "Sur le PC de classe, tu effaces un fichier oublié sur le Bureau avec « Suppr ». Pourquoi est-ce insuffisant ?",
+    "ok": "Il va dans la Corbeille, d'où l'élève suivant peut le restaurer.",
+    "wrong": [
+      "Sur un PC scolaire, « Suppr » détruit déjà le fichier définitivement.",
+      "La touche « Suppr » copie son texte dans le presse-papiers.",
+      "La Corbeille se vide toute seule en fermant l'Explorateur Windows."
+    ],
+    "exp": "« Suppr » déplace seulement le fichier vers la Corbeille : n'importe quel élève suivant peut l'ouvrir et cliquer sur « Restaurer ». Sur un poste partagé, vide aussi la Corbeille !"
+  },
+  {
+    "id": 219,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Signalétique PEGI",
+    "q": "Que signifie réellement le logo « PEGI 7 » (ou « PEGI 3 ») sur un jeu vidéo ?",
+    "ok": "Aucun contenu choquant pour cet âge, même si le jeu est difficile.",
+    "wrong": [
+      "Les règles sont simplifiées pour qu'un enfant de 7 ans réussisse.",
+      "Le jeu ne comporte aucun achat payant ni chat en ligne.",
+      "C'est l'âge légal belge pour créer un compte sans ses parents."
+    ],
+    "exp": "PEGI évalue uniquement les contenus sensibles (violence, peur, langage), jamais la difficulté d'un jeu (un jeu d'échecs complexe est PEGI 3, et un jeu PEGI 3 peut avoir des achats payants !)."
+  },
+  {
+    "id": 220,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Surveillance parentale",
+    "q": "Pourquoi Roblox affiche-t-il le pictogramme « Surveillance parentale » plutôt qu'un seul âge PEGI ?",
+    "ok": "Les mondes des joueurs et le chat en direct varient beaucoup.",
+    "wrong": [
+      "Tous les jeux présents sur Roblox sont réservés aux plus de 16 ans.",
+      "Ce logo remplace les âges PEGI sur tout jeu utilisant le Wi-Fi.",
+      "L'inscription oblige à enregistrer une carte bancaire dès l'ouverture."
+    ],
+    "exp": "Quand les expériences sont créées par des millions d'utilisateurs avec du chat en ligne et des achats intégrés, un âge fixe ne suffit plus : la prudence parentale est indispensable."
+  },
+  {
+    "id": 221,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Hameçonnage (Phishing)",
+    "q": "Un message urgent promet des cadeaux gratuits si tu cliques dans les 10 minutes. Quel est le bon réflexe belge ?",
+    "ok": "Ne pas cliquer, transférer à « suspect@safeonweb.be » puis supprimer.",
+    "wrong": [
+      "Ouvrir le lien en navigation privée pour vérifier sans aucun danger.",
+      "Cliquer juste pour voir le site sans y taper ton mot de passe.",
+      "Répondre « STOP » à l'expéditeur pour quitter sa liste d'envoi."
+    ],
+    "exp": "Urgence + récompense miracle = hameçonnage ! Ne clique jamais et ne réponds pas : transfère le message suspect à suspect@safeonweb.be pour faire bloquer le faux site."
+  },
+  {
+    "id": 222,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Cyberharcèlement",
+    "q": "Une photo humiliante d'un camarade circule avec des moqueries dans un groupe. Comment réagir ?",
+    "ok": "Garder une preuve, signaler et parler à un adulte ou au 103.",
+    "wrong": [
+      "Effacer aussitôt toute la discussion pour ne garder aucune trace.",
+      "Transférer l'image à deux amis proches pour mener l'enquête.",
+      "Insulter l'auteur dans le groupe pour l'obliger à tout supprimer."
+    ],
+    "exp": "Tout effacer détruit la preuve, et transférer l'image propage l'humiliation. On garde une capture preuve, on ne partage rien, on signale et on prévient un adulte ou le 103."
+  },
+  {
+    "id": 223,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Cybermanipulation",
+    "q": "En ligne, un inconnu offre des cadeaux, obtient une photo privée puis fait du chantage. Que faire ?",
+    "ok": "Ne pas céder, garder les preuves, bloquer et appeler le 116 000.",
+    "wrong": [
+      "Obéir une dernière fois contre sa promesse écrite d'effacer la photo.",
+      "Supprimer son compte en secret pour qu'aucun adulte ne l'apprenne.",
+      "Continuer à discuter seul avec lui pour savoir qui il est vraiment."
+    ],
+    "exp": "La victime n'est jamais fautive ! Céder relance toujours le chantage. On coupe tout contact, on garde les preuves et on alerte un adulte de confiance ou Child Focus au 116 000 (24h/24)."
+  },
+  {
+    "id": 224,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Numéros et contacts belges",
+    "q": "En Belgique, quel service gratuit contacter en urgence face à un chantage aux images privées ?",
+    "ok": "Le 116 000 de Child Focus, joignable gratuitement 24h/24.",
+    "wrong": [
+      "L'adresse suspect@safeonweb.be, dédiée aux liens d'hameçonnage.",
+      "L'organisme européen PEGI, chargé de bloquer les discussions.",
+      "Uniquement le support technique payant du réseau social utilisé."
+    ],
+    "exp": "Retiens les 3 repères belges : 116 000 = Child Focus (cybermanipulation / chantage aux images intimes, 24h/24) ; 103 = Écoute-Enfants (parole anonyme / harcèlement) ; suspect@safeonweb.be = phishing."
+  },
+  {
+    "id": 225,
+    "cat": "dossier02",
+    "catLabel": "Dossier 02 — Cyberdépendance",
+    "q": "Quel signe montre qu'un usage des écrans bascule dans la cyberdépendance ?",
+    "ok": "Ne plus savoir s'arrêter au point de nuire au sommeil et à l'école.",
+    "wrong": [
+      "Jouer deux heures le samedi après-midi une fois ses devoirs terminés.",
+      "Utiliser l'ordinateur chaque jour pour ses cours et ses recherches.",
+      "Préférer discuter en ligne le mercredi plutôt que regarder la télé."
+    ],
+    "exp": "La cyberdépendance n'est pas le fait d'aimer le numérique, mais la perte de contrôle qui abîme le sommeil, les résultats scolaires ou les relations."
+  }
+];
+
+let soundOn = true;
+let audioCtx = null;
+
+let session = {
+  mode: "none", // "host" | "player" | "solo"
+  pin: "",
+  hostSecret: "",
+  playerId: "",
+  playerToken: "",
+  playerName: "",
+  ws: null,
+  pollTimer: null,
+  countdownTimer: null,
+  clockOffsetMs: 0, // serverNow - Date.now()
+  lastState: null,
+  renderedQuestionKey: "",
+  lastSoundKey: "",
+  soloDeck: [],
+  soloIdx: 0,
+  soloScore: 0,
+  soloStreak: 0,
+  soloCorrect: 0,
+  soloAnswered: false,
+  soloStartMs: 0
+};
+
+function playTone(freqs, dur = 0.1, type = "triangle") {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = f;
+      g.gain.setValueAtTime(0.085, now + i * dur);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (i + 1) * dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now + i * dur);
+      osc.stop(now + (i + 1) * dur + 0.02);
+    });
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("btnSound").textContent = soundOn ? "Son : Activé" : "Son : Coupé";
+}
+function applyDys(on) {
+  document.body.classList.toggle("dys-mode", on);
+  const b = document.getElementById("btnDys");
+  b.classList.toggle("active-dys", on);
+  b.textContent = on ? "Confort DYS : Activé" : "Confort DYS : Désactivé";
+}
+document.addEventListener("click", (e) => {
+  const m = document.getElementById("kahootSettingsMenu");
+  if (m && m.open && !m.contains(e.target)) m.open = false;
+});
+function toggleDys() {
+  const next = !document.body.classList.contains("dys-mode");
+  applyDys(next);
+  try { sessionStorage.setItem("arw_dys", next ? "1" : "0"); } catch (e) {}
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildShuffledDeck(topic, maxCount) {
+  const realTopic = topic === "mix15" ? "all" : topic;
+  const realMax = topic === "mix15" ? 15 : (maxCount && maxCount !== "full" ? Number(maxCount) : 0);
+  let pool = shuffle(QUESTIONS_DB.filter(item => realTopic === "all" || item.cat === realTopic));
+  if (realMax > 0 && pool.length > realMax) {
+    pool = pool.slice(0, realMax);
+  }
+  return pool.map(item => {
+    const tagged = shuffle([
+      { t: item.ok, ok: true },
+      ...item.wrong.map(w => ({ t: w, ok: false }))
+    ]);
+    return {
+      id: item.id,
+      catLabel: item.catLabel,
+      q: item.q,
+      opts: tagged.map(x => x.t),
+      correctIdx: tagged.findIndex(x => x.ok),
+      exp: item.exp
+    };
+  });
+}
+
+// Permutation déterministe unique par (salle, question, élève) :
+// chaque PC élève affiche les 4 propositions dans un ordre différent de ses voisins,
+// tout en restant stable en cas de rafraîchissement réseau.
+function buildPlayerPermutation(seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const arr = [0, 1, 2, 3];
+  for (let i = arr.length - 1; i > 0; i--) {
+    h ^= h << 13;
+    h ^= h >>> 17;
+    h ^= h << 5;
+    const j = (h >>> 0) % (i + 1);
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function formatPin(pin) {
+  const s = String(pin || "").replace(/\D/g, "");
+  return s.length === 6 ? `${s.slice(0, 3)} ${s.slice(3)}` : s;
+}
+
+function resolveKahootQuestionId(qObj) {
+  if (!qObj) return null;
+  if (qObj.id) return qObj.id;
+  const found = QUESTIONS_DB.find(item => item.q === qObj.q);
+  return found ? found.id : null;
+}
+
+function renderKahootMissedCourseReview(missedItems) {
+  const box = document.getElementById("finalCourseReview");
+  if (!box) return;
+  if (!window.ARWCourseCatalog || !Array.isArray(missedItems) || missedItems.length === 0) {
+    box.innerHTML = "";
+    return;
+  }
+  const rowsHtml = missedItems.map(m => {
+    const qid = m.id || resolveKahootQuestionId(m);
+    const refHtml = qid ? window.ARWCourseCatalog.renderCourseRefHtml(window.ARWCourseCatalog.getKahootRef(qid)) : "";
+    return `
+      <div style="padding-top:10px; margin-top:10px; border-top:1px solid rgba(15,23,42,0.08);">
+        <div style="font-weight:700; font-size:14.5px; color:var(--text); margin-bottom:4px;">Question ${m.qIdx} &mdash; ${escapeHtml(m.q)}</div>
+        ${refHtml}
+      </div>
+    `;
+  }).join("");
+  box.innerHTML = `
+    <details class="lb-more-roster" style="background:#ffffff;">
+      <summary style="color:var(--accent); font-size:15px;">Revoir mes erreurs dans le cours (${missedItems.length} notion${missedItems.length > 1 ? "s" : ""} avec leçon, page &amp; extrait)</summary>
+      ${rowsHtml}
+    </details>
+  `;
+}
+
+function showOnlyView(viewId) {
+  ["viewEntry", "viewHostLobby", "viewPlayerLobby", "viewGameQuestion", "viewLeaderboard", "viewFinalPodium"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", id !== viewId);
+  });
+}
+
+function stopConnections() {
+  if (session.ws) {
+    try { session.ws.onclose = null; session.ws.close(); } catch (e) {}
+    session.ws = null;
+  }
+  if (session.pollTimer) { clearInterval(session.pollTimer); session.pollTimer = null; }
+  if (session.countdownTimer) { clearInterval(session.countdownTimer); session.countdownTimer = null; }
+}
+
+const KAHOOT_ROOM_STORAGE_KEY = "arw_kahoot_room";
+
+function readSavedKahootRoom() {
+  try {
+    const raw = sessionStorage.getItem(KAHOOT_ROOM_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveSavedKahootRoom(info) {
+  try {
+    sessionStorage.setItem(KAHOOT_ROOM_STORAGE_KEY, JSON.stringify(info));
+  } catch (e) {}
+}
+
+function clearSavedKahootRoom() {
+  try {
+    sessionStorage.removeItem(KAHOOT_ROOM_STORAGE_KEY);
+  } catch (e) {}
+}
+
+function notifyLeaveRoom(reason = "pagehide") {
+  if (session.mode !== "player" || !session.pin || !session.playerId || !session.playerToken) return;
+  const pin = session.pin;
+  const payload = JSON.stringify({
+    playerId: session.playerId,
+    playerToken: session.playerToken,
+    reason
+  });
+  if (reason === "explicit") {
+    clearSavedKahootRoom();
+  }
+  try {
+    fetch(`${API_BASE}/room/${pin}/leave`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+      credentials: "omit"
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+window.addEventListener("pagehide", () => notifyLeaveRoom("pagehide"));
+
+function handleForcedDisconnect(kind, customMsg) {
+  stopConnections();
+  session.mode = "none";
+  session.pin = "";
+  session.playerId = "";
+  session.playerToken = "";
+  session.renderedQuestionKey = "";
+  clearSavedKahootRoom();
+  session.lastState = null;
+  releaseHistoryGuard();
+  document.getElementById("hudPin").classList.add("hidden");
+  showOnlyView("viewEntry");
+  const errBox = document.getElementById("joinErrBox");
+  if (errBox) {
+    errBox.textContent = customMsg || (kind === "kicked"
+      ? "Tu as été retiré de la partie par l'enseignant."
+      : "Ta partie a été reprise dans un autre onglet ou sur un autre poste. Cet onglet a été fermé pour ne pas bloquer la classe.");
+    errBox.classList.remove("hidden");
+  }
+}
+
+function resetToHome(opts = {}) {
+  const notifyServer = opts.notifyServer !== false;
+  if (notifyServer && session.mode === "player" && session.pin) {
+    notifyLeaveRoom("explicit");
+  }
+  if (session.mode === "host" && (!session.lastState || session.lastState.phase === "ended")) {
+    clearHostRoom();
+  }
+  clearSavedKahootRoom();
+  stopConnections();
+  session.mode = "none";
+  session.pin = "";
+  session.playerId = "";
+  session.playerToken = "";
+  session.renderedQuestionKey = "";
+  session.lastState = null;
+  document.getElementById("hudPin").classList.add("hidden");
+  document.getElementById("btnHudPinHelp").classList.add("hidden");
+  releaseHistoryGuard();
+  showOnlyView("viewEntry");
+}
+
+/* ==================== REPRISE DE LA SALLE PROFESSEUR (MÊME CODE PIN) ==================== */
+const HOST_ROOM_KEY = "arw_kahoot_host_v1";
+const HOST_TAB_KEY = "arw_kahoot_host_tab_pin";
+const HOST_ROOM_TTL_MS = 3 * 60 * 60 * 1000;
+let pendingHostResume = null;
+
+function currentPassportUserId() {
+  const u = window.ARWPassport ? window.ARWPassport.getUser() : null;
+  return u ? u.id : "";
+}
+
+function saveHostRoom() {
+  if (session.mode !== "host" || !session.pin || !session.hostSecret) return;
+  const payload = {
+    userId: currentPassportUserId(),
+    pin: session.pin,
+    hostSecret: session.hostSecret,
+    savedAt: Date.now()
+  };
+  try {
+    localStorage.setItem(HOST_ROOM_KEY, JSON.stringify(payload));
+    sessionStorage.setItem(HOST_TAB_KEY, session.pin);
+  } catch (e) {}
+}
+
+function readHostRoom(userId) {
+  try {
+    const raw = localStorage.getItem(HOST_ROOM_KEY);
+    if (!raw) return null;
+    const r = JSON.parse(raw);
+    if (!r || !r.pin || !r.hostSecret) return null;
+    if (Date.now() - (r.savedAt || 0) > HOST_ROOM_TTL_MS) {
+      localStorage.removeItem(HOST_ROOM_KEY);
+      return null;
+    }
+    if (userId && r.userId && r.userId !== userId) return null;
+    return r;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearHostRoom() {
+  try {
+    localStorage.removeItem(HOST_ROOM_KEY);
+    sessionStorage.removeItem(HOST_TAB_KEY);
+  } catch (e) {}
+  pendingHostResume = null;
+  const b = document.getElementById("hostResumeBanner");
+  if (b) b.classList.add("hidden");
+}
+
+async function fetchRoomAlive(pin) {
+  try {
+    const res = await fetch(`${API_BASE}/room/${pin}/state`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const st = await res.json();
+    if (!st || !st.exists || st.phase === "ended") return null;
+    return st;
+  } catch (e) {
+    return null;
+  }
+}
+
+function describeRoomForBanner(st) {
+  const phaseTxt = st.phase === "lobby"
+    ? "salle d'attente"
+    : `question ${Math.max(1, st.qIdx + 1)} / ${st.totalQ}`;
+  return `Code PIN ${formatPin(st.pin)} · ${phaseTxt} · ${st.playerCount} élève${st.playerCount > 1 ? "s" : ""} connecté${st.playerCount > 1 ? "s" : ""}`;
+}
+
+function attachHostRoom(saved, st) {
+  stopConnections();
+  session.mode = "host";
+  session.pin = saved.pin;
+  session.hostSecret = saved.hostSecret;
+  session.renderedQuestionKey = "";
+  session.lastSoundKey = `end_${saved.pin}_resumed`;
+  const hudPin = document.getElementById("hudPin");
+  hudPin.textContent = `PIN : ${formatPin(saved.pin)}`;
+  hudPin.classList.remove("hidden");
+  saveHostRoom();
+  document.getElementById("hostResumeBanner").classList.add("hidden");
+  applyLiveState(st);
+  connectRealtime();
+}
+
+// Appelé dès que l'enseignant est reconnu : reprise automatique dans le même onglet, sinon bandeau de reprise
+async function checkHostResume(user) {
+  if (!user || !window.ARWPassport || !window.ARWPassport.isTeacher()) return;
+  if (session.mode && session.mode !== "none") return;
+  const saved = readHostRoom(user.id);
+  if (!saved) return;
+  const st = await fetchRoomAlive(saved.pin);
+  if (!st) {
+    clearHostRoom();
+    return;
+  }
+  let sameTab = false;
+  try { sameTab = sessionStorage.getItem(HOST_TAB_KEY) === saved.pin; } catch (e) {}
+  if (sameTab) {
+    attachHostRoom(saved, st);
+    showKToast("Partie reprise : les élèves n'ont rien à refaire.");
+    return;
+  }
+  pendingHostResume = saved;
+  document.getElementById("hostResumeInfo").textContent = describeRoomForBanner(st);
+  document.getElementById("hostResumeBanner").classList.remove("hidden");
+}
+
+async function resumeSavedHostRoom() {
+  const saved = pendingHostResume || readHostRoom(currentPassportUserId());
+  if (!saved) return;
+  const btn = document.getElementById("btnHostResume");
+  btn.disabled = true;
+  const st = await fetchRoomAlive(saved.pin);
+  btn.disabled = false;
+  if (!st) {
+    clearHostRoom();
+    showKToast("Cette partie est déjà terminée : crée un nouveau Code PIN.");
+    return;
+  }
+  attachHostRoom(saved, st);
+}
+
+async function endSavedHostRoom() {
+  const saved = pendingHostResume || readHostRoom(currentPassportUserId());
+  if (!saved) return;
+  if (!confirm(`Terminer définitivement la partie ${formatPin(saved.pin)} ? Les élèves verront le podium final.`)) return;
+  try {
+    await fetch(`${API_BASE}/room/${saved.pin}/host`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Host-Secret": saved.hostSecret },
+      body: JSON.stringify({ action: "end_game" })
+    });
+  } catch (e) {}
+  clearHostRoom();
+  showKToast("Partie terminée. Tu peux créer un nouveau Code PIN.");
+}
+
+/* ==================== GARDE ANTI-RETOUR ARRIÈRE PENDANT UNE PARTIE ==================== */
+let historyGuardArmed = false;
+let allowUnguardedUnload = false;
+
+function isLiveGameActive() {
+  return (session.mode === "host" || session.mode === "player")
+    && Boolean(session.pin)
+    && Boolean(session.lastState)
+    && session.lastState.phase !== "ended";
+}
+
+function armHistoryGuard() {
+  if (historyGuardArmed) return;
+  try {
+    history.pushState({ arwKahootGuard: true }, "", location.href);
+    historyGuardArmed = true;
+  } catch (e) {}
+}
+
+function releaseHistoryGuard() {
+  if (!historyGuardArmed) return;
+  historyGuardArmed = false;
+  try {
+    if (history.state && history.state.arwKahootGuard) history.back();
+  } catch (e) {}
+}
+
+window.addEventListener("popstate", () => {
+  if (!historyGuardArmed) return;
+  if (!isLiveGameActive()) {
+    historyGuardArmed = false;
+    return;
+  }
+  // On reste sur la page : on remet la barrière et on demande confirmation
+  try { history.pushState({ arwKahootGuard: true }, "", location.href); } catch (e) {}
+  openLeaveGuardDialog();
+});
+
+window.addEventListener("beforeunload", (e) => {
+  if (allowUnguardedUnload) return;
+  if (session.mode === "host" && isLiveGameActive()) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+// Retour par « Précédent » sur une page gardée en mémoire par le navigateur : on rebranche le direct
+window.addEventListener("pageshow", (ev) => {
+  if (!ev.persisted) return;
+  allowUnguardedUnload = false;
+  setTimeout(() => {
+    if (session.mode === "host" && session.pin) {
+      connectRealtime();
+      fetchRoomStateHttp();
+    } else if (session.mode === "player" && session.pin) {
+      const saved = readSavedKahootRoom();
+      if (saved && saved.pin) joinLiveRoom({ autoPin: saved.pin, silentResume: true });
+    }
+  }, 150);
+});
+
+function goToPortalSameTab() {
+  allowUnguardedUnload = true;
+  if (window.ARWPassport && window.ARWPassport.markInternalNavigation) {
+    window.ARWPassport.markInternalNavigation();
+  }
+  location.href = "index.html";
+}
+
+function openPortalNewTab() {
+  if (window.ARWPassport && window.ARWPassport.openInNewTab) {
+    window.ARWPassport.openInNewTab("index.html");
+  } else {
+    window.open("index.html", "_blank", "noopener");
+  }
+}
+
+function handlePortalLinkClick(ev) {
+  if (!isLiveGameActive()) {
+    if (session.mode === "player" && session.pin) notifyLeaveRoom("explicit");
+    allowUnguardedUnload = true;
+    return true;
+  }
+  ev.preventDefault();
+  if (session.mode === "host") {
+    openPortalNewTab();
+    showKToast("Le Portail s'ouvre dans un nouvel onglet : ta partie continue ici.");
+    return false;
+  }
+  openLeaveGuardDialog();
+  return false;
+}
+
+function openLeaveGuardDialog() {
+  const dlg = document.getElementById("leaveGuardDialog");
+  const txt = document.getElementById("lgText");
+  const acts = document.getElementById("lgActions");
+  acts.innerHTML = "";
+  const addBtn = (label, cls, fn) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `k-btn ${cls}`;
+    b.textContent = label;
+    b.onclick = fn;
+    acts.appendChild(b);
+    return b;
+  };
+  if (session.mode === "host") {
+    document.getElementById("lgTitle").textContent = "Ta partie est toujours en cours";
+    txt.textContent = `Les élèves sont connectés avec le Code PIN ${formatPin(session.pin)}. Si tu quittes cette page, la partie reste ouverte et tu pourras la reprendre, mais plus personne ne la pilote au tableau.`;
+    const stay = addBtn("Rester dans la partie", "k-btn-primary", () => dlg.close());
+    addBtn("Ouvrir le Portail dans un nouvel onglet \u2197", "k-btn-soft", () => { dlg.close(); openPortalNewTab(); });
+    addBtn("Quitter quand même (la partie reste ouverte)", "k-btn-ghost", () => { dlg.close(); goToPortalSameTab(); });
+    dlg.showModal();
+    stay.focus();
+  } else {
+    document.getElementById("lgTitle").textContent = "Tu es en pleine partie !";
+    txt.textContent = "Si tu quittes maintenant, tu ne pourras plus répondre aux questions de la classe.";
+    const stay = addBtn("Rester dans la partie", "k-btn-primary", () => dlg.close());
+    addBtn("Quitter la partie", "k-btn-ghost", () => {
+      dlg.close();
+      notifyLeaveRoom("explicit");
+      goToPortalSameTab();
+    });
+    dlg.showModal();
+    stay.focus();
+  }
+}
+
+function showKToast(msg) {
+  const t = document.getElementById("kToast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window._kToastTimer);
+  window._kToastTimer = setTimeout(() => t.classList.add("hidden"), 4200);
+}
+
+/* ==================== CODE À 4 CHIFFRES OUBLIÉ (RÉINITIALISATION RAPIDE PROF) ==================== */
+let pinResetRoster = null;
+let pinResetLoading = null;
+let pinResetArmedId = "";
+
+function normTxt(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+async function loadPinResetRoster() {
+  if (pinResetRoster) return pinResetRoster;
+  if (pinResetLoading) return pinResetLoading;
+  pinResetLoading = (async () => {
+    const wsData = await window.ARWPassport.apiFetch("/api/dashboard/workspaces");
+    const out = [];
+    for (const ws of (wsData.workspaces || [])) {
+      const ov = await window.ARWPassport.apiFetch("/api/dashboard/overview?workspaceId=" + encodeURIComponent(ws.id));
+      (ov.students || []).forEach(s => out.push({
+        id: s.id,
+        workspaceId: ws.id,
+        firstName: s.firstName || "",
+        lastName: s.lastName || "",
+        className: s.className || "",
+        hasPin: Boolean(s.hasPin),
+        hay: normTxt(`${s.lastName} ${s.firstName} ${s.firstName} ${s.lastName}`)
+      }));
+    }
+    pinResetRoster = out;
+    return out;
+  })();
+  try {
+    return await pinResetLoading;
+  } finally {
+    pinResetLoading = null;
+  }
+}
+
+function setPinResetStatus(msg, kind) {
+  const el = document.getElementById("prStatus");
+  if (!msg) { el.classList.add("hidden"); return; }
+  el.textContent = msg;
+  el.className = `pr-status ${kind || ""}`;
+}
+
+async function openPinResetDialog() {
+  if (!window.ARWPassport || !window.ARWPassport.isTeacher()) return;
+  const dlg = document.getElementById("pinResetDialog");
+  pinResetArmedId = "";
+  document.getElementById("prSearch").value = "";
+  document.getElementById("prResults").innerHTML = "";
+  setPinResetStatus("");
+  if (!dlg.open) dlg.showModal();
+  document.getElementById("prSearch").focus();
+  try {
+    await loadPinResetRoster();
+    renderPinResetResults();
+  } catch (err) {
+    setPinResetStatus(err.message || "Impossible de charger la liste des élèves.", "err");
+  }
+}
+
+function closePinResetDialog() {
+  const dlg = document.getElementById("pinResetDialog");
+  if (dlg.open) dlg.close();
+}
+
+function renderPinResetResults() {
+  const box = document.getElementById("prResults");
+  const q = normTxt(document.getElementById("prSearch").value);
+  box.innerHTML = "";
+  if (q.length < 2) return;
+  if (!pinResetRoster) {
+    box.innerHTML = `<li style="color:var(--muted);">Chargement de la liste…</li>`;
+    return;
+  }
+  const words = q.split(/\s+/).filter(Boolean);
+  const hits = pinResetRoster.filter(s => words.every(w => s.hay.includes(w))).slice(0, 6);
+  if (hits.length === 0) {
+    box.innerHTML = `<li style="color:var(--muted);">Aucun élève trouvé avec « ${escapeHtml(q)} ».</li>`;
+    return;
+  }
+  hits.forEach(s => {
+    const li = document.createElement("li");
+    const left = document.createElement("span");
+    left.innerHTML = `<span class="pr-name">${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)}</span>${s.className ? `<span class="pr-cls">${escapeHtml(s.className)}</span>` : ""}`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    if (!s.hasPin) {
+      btn.className = "k-btn k-btn-ghost k-btn-sm";
+      btn.disabled = true;
+      btn.textContent = "Pas encore de code";
+      btn.title = "Cet élève choisira son code à sa prochaine connexion";
+    } else if (pinResetArmedId === s.id) {
+      btn.className = "k-btn k-btn-ok k-btn-sm";
+      btn.textContent = "Confirmer la réinitialisation";
+      btn.onclick = () => doPinReset(s, btn);
+    } else {
+      btn.className = "k-btn k-btn-soft k-btn-sm";
+      btn.textContent = "Réinitialiser son code";
+      btn.onclick = () => { pinResetArmedId = s.id; setPinResetStatus(""); renderPinResetResults(); };
+    }
+    li.appendChild(left);
+    li.appendChild(btn);
+    box.appendChild(li);
+  });
+}
+
+async function doPinReset(s, btn) {
+  btn.disabled = true;
+  try {
+    await window.ARWPassport.apiFetch("/api/dashboard/pins/reset", {
+      method: "POST",
+      body: { workspaceId: s.workspaceId, userId: s.id }
+    });
+    s.hasPin = false;
+    pinResetArmedId = "";
+    renderPinResetResults();
+    setPinResetStatus(`C'est fait : ${s.firstName} peut se reconnecter et choisir tout de suite un nouveau code à 4 chiffres.`, "ok");
+  } catch (err) {
+    btn.disabled = false;
+    setPinResetStatus(err.message || "La réinitialisation a échoué.", "err");
+  }
+}
+
+/* ==================== CRÉATION DE SALLE EN DIRECT (PROFESSEUR) ==================== */
+async function createLiveRoom() {
+  const errBox = document.getElementById("hostErrBox");
+  errBox.classList.add("hidden");
+  const btn = document.getElementById("btnCreateRoom");
+  btn.disabled = true;
+  btn.textContent = "Création du Code PIN en cours...";
+
+  try {
+    const topic = document.getElementById("selHostTopic").value;
+    const countChoice = document.getElementById("selHostCount") ? document.getElementById("selHostCount").value : "full";
+    const timeLimitSec = Number(document.getElementById("selHostTime").value) || 35;
+    const deck = buildShuffledDeck(topic, countChoice);
+
+    const res = await fetch(`${API_BASE}/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deck, timeLimitSec })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.pin) throw new Error(data.error || "Impossible de créer la salle.");
+
+    session.mode = "host";
+    session.pin = data.pin;
+    session.hostSecret = data.hostSecret;
+    session.renderedQuestionKey = "";
+    session.lastSoundKey = "";
+    saveHostRoom();
+
+    const hudPin = document.getElementById("hudPin");
+    hudPin.textContent = `PIN : ${formatPin(session.pin)}`;
+    hudPin.classList.remove("hidden");
+
+    applyLiveState(data.state);
+    connectRealtime();
+  } catch (err) {
+    errBox.textContent = err.message || "Erreur réseau lors de la création de la salle.";
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Générer un Code PIN au tableau \u2192";
+  }
+}
+
+/* ==================== REJOINDRE UNE SALLE (ÉLÈVE) ==================== */
+async function joinLiveRoom(opts = {}) {
+  const errBox = document.getElementById("joinErrBox");
+  errBox.classList.add("hidden");
+  const rawPin = opts.autoPin || document.getElementById("inpJoinPin").value;
+  const pin = String(rawPin || "").replace(/\D/g, "");
+  const passportUser = window.ARWPassport ? window.ARWPassport.getUser() : null;
+  if (!passportUser) {
+    if (!opts.silentResume && window.ARWPassport) window.ARWPassport.openLoginModal("student");
+    return;
+  }
+  const name = passportUser.publicDisplayName;
+
+  if (pin.length !== 6) {
+    if (!opts.silentResume) {
+      errBox.textContent = "Le Code PIN doit contenir exactement 6 chiffres.";
+      errBox.classList.remove("hidden");
+    }
+    return;
+  }
+
+  // Si l'élève était déjà connecté à un AUTRE Code PIN, prévenir proprement l'ancienne salle
+  if (session.mode === "player" && session.pin && session.pin !== pin) {
+    notifyLeaveRoom("explicit");
+  }
+
+  const saved = readSavedKahootRoom();
+  const isSameSavedRoom = saved && saved.pin === pin && saved.userId === passportUser.id;
+
+  if (!isSameSavedRoom) {
+    session.liveStartedAtMs = Date.now();
+    session.liveReadSamples = [];
+    session.liveMissedMap = {};
+    session.liveMaxStreak = 1;
+    session.liveRecordedKey = "";
+  } else if (!session.liveStartedAtMs) {
+    session.liveStartedAtMs = Date.now();
+  }
+
+  const btn = document.getElementById("btnJoinSubmit");
+  btn.disabled = true;
+  btn.textContent = "Connexion à la salle...";
+
+  try {
+    const res = await fetch(`${API_BASE}/room/${pin}/join`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        userId: passportUser.id,
+        playerId: isSameSavedRoom ? saved.playerId : undefined,
+        playerToken: isSameSavedRoom ? saved.playerToken : undefined
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "Code PIN introuvable.");
+
+    session.mode = "player";
+    session.pin = pin;
+    session.playerId = data.playerId;
+    session.playerToken = data.playerToken;
+    session.playerName = data.name;
+    session.renderedQuestionKey = "";
+    session.lastSoundKey = "";
+
+    document.getElementById("inpJoinPin").value = formatPin(pin);
+    saveSavedKahootRoom({
+      pin,
+      playerId: data.playerId,
+      playerToken: data.playerToken,
+      userId: passportUser.id
+    });
+
+    const hudPin = document.getElementById("hudPin");
+    hudPin.textContent = `PIN : ${formatPin(pin)}`;
+    hudPin.classList.remove("hidden");
+
+    if (!opts.silentResume) playTone([523.25, 659.25], 0.09, "triangle");
+    applyLiveState(data.state);
+    connectRealtime();
+  } catch (err) {
+    if (opts.silentResume) {
+      clearSavedKahootRoom();
+    } else {
+      errBox.textContent = err.message || "Impossible de rejoindre ce Code PIN.";
+      errBox.classList.remove("hidden");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Rejoindre la partie en direct \u2192";
+  }
+}
+
+/* ==================== SYNCHRONISATION TEMPS RÉEL (WEBSOCKET + REPLI HTTP AUTO) ==================== */
+function connectRealtime() {
+  stopConnections();
+
+  const role = session.mode === "host" ? "host" : "player";
+  const pidParam = session.mode === "player"
+    ? `&pid=${encodeURIComponent(session.playerId)}&ptok=${encodeURIComponent(session.playerToken)}`
+    : "";
+  try {
+    const ws = new WebSocket(`${WS_BASE}/room/${session.pin}/ws?role=${role}${pidParam}`);
+    session.ws = ws;
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "superseded" || msg.type === "kicked") {
+          handleForcedDisconnect(msg.type, msg.message);
+          return;
+        }
+        if (msg.type === "state" && msg.data) applyLiveState(msg.data);
+      } catch (e) {}
+    };
+    ws.onclose = () => { session.ws = null; };
+  } catch (e) {}
+
+  // Synchronisation HTTP de secours toutes les 1,5 s (passe 100 % des pare-feux scolaires et maintient le signal de présence)
+  session.pollTimer = setInterval(fetchRoomStateHttp, 1500);
+  // Compteur visuel fluide toutes les 250 ms
+  session.countdownTimer = setInterval(tickLiveCountdown, 250);
+}
+
+async function fetchRoomStateHttp() {
+  if (!session.pin || (session.mode !== "host" && session.mode !== "player")) return;
+  try {
+    const pidQuery = session.mode === "player"
+      ? `?pid=${encodeURIComponent(session.playerId)}&ptok=${encodeURIComponent(session.playerToken)}`
+      : "";
+    const headers = session.mode === "host" ? { "X-Host-Secret": session.hostSecret } : {};
+    const res = await fetch(`${API_BASE}/room/${session.pin}/state${pidQuery}`, { headers });
+    if (res.ok) {
+      const st = await res.json();
+      applyLiveState(st);
+    }
+  } catch (e) {}
+}
+
+function tickLiveCountdown() {
+  const st = session.lastState;
+  if (!st || st.phase !== "question") return;
+  const nowServer = Date.now() + session.clockOffsetMs;
+  const remSec = Math.max(0, Math.ceil((st.questionEndsAt - nowServer) / 1000));
+  const box = document.getElementById("liveTimerBox");
+  if (box.textContent !== String(remSec)) {
+    box.textContent = String(remSec);
+    if (remSec <= 5 && remSec > 0) {
+      box.classList.add("urgent");
+      playTone([680], 0.04, "sine");
+    }
+  }
+  if (remSec === 0 && session.mode === "host") {
+    fetchRoomStateHttp();
+  }
+}
+
+/* ==================== ACTIONS PROFESSEUR & ÉLÈVE ==================== */
+async function hostAction(action, extra = {}) {
+  if (session.mode !== "host") return;
+  try {
+    const res = await fetch(`${API_BASE}/room/${session.pin}/host`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Host-Secret": session.hostSecret
+      },
+      body: JSON.stringify({ action, ...extra })
+    });
+    const data = await res.json();
+    if (data.state) applyLiveState(data.state);
+  } catch (e) {}
+}
+
+async function sendLiveAnswer(localTileIdx) {
+  if (session.mode === "solo") {
+    soloPickAnswer(localTileIdx);
+    return;
+  }
+  if (session.mode !== "player" || !session.lastState || session.lastState.phase !== "question") return;
+  if (session.lastState.me?.answered) return;
+
+  const perm = Array.isArray(session.currentPerm) ? session.currentPerm : [0, 1, 2, 3];
+  const serverChoiceIdx = perm[localTileIdx] ?? localTileIdx;
+
+  // Verrouillage visuel immédiat sur la tuile locale cliquée
+  if (session.liveQuestionShownAtMs) {
+    if (!Array.isArray(session.liveReadSamples)) session.liveReadSamples = [];
+    session.liveReadSamples.push(Math.max(250, Math.round(performance.now() - session.liveQuestionShownAtMs)));
+  }
+  document.querySelectorAll("#liveAnswersGrid .ans-tile").forEach((b, i) => {
+    b.disabled = true;
+    if (i !== localTileIdx) b.classList.add("dimmed");
+  });
+  document.getElementById("playerWaitingBanner").classList.remove("hidden");
+  playTone([587.33], 0.07, "triangle");
+
+  try {
+    const res = await fetch(`${API_BASE}/room/${session.pin}/answer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        playerId: session.playerId,
+        playerToken: session.playerToken,
+        choice: serverChoiceIdx
+      })
+    });
+    const data = await res.json();
+    if (res.status === 403 && data?.superseded) {
+      handleForcedDisconnect("superseded", data.error);
+      return;
+    }
+    if (data.state) applyLiveState(data.state);
+  } catch (e) {}
+}
+
+/* ==================== RENDU DE L'ÉTAT SYNCHRONISÉ ==================== */
+function applyLiveState(st) {
+  if (!st || !st.exists) return;
+
+  const isHost = session.mode === "host";
+
+  // Onglet en doublon remplacé par une connexion plus récente du même compte
+  if (!isHost && st.superseded) {
+    handleForcedDisconnect("superseded", st.message);
+    return;
+  }
+
+  // Élève retiré de la salle par l'enseignant (dans le Lobby ou en cours de partie)
+  if (!isHost && (st.kicked || (session.playerId && st.phase === "lobby" && !st.me))) {
+    handleForcedDisconnect("kicked", "Tu as été retiré de la partie par l'enseignant.");
+    return;
+  }
+
+  session.lastState = st;
+  if (st.serverNow) session.clockOffsetMs = st.serverNow - Date.now();
+
+  // Bouton « Code élève oublié » (prof uniquement) & barrière anti-retour arrière pendant la partie
+  document.getElementById("btnHudPinHelp").classList.toggle("hidden", !isHost || st.phase === "ended");
+  if (st.phase === "ended") {
+    if (isHost) clearHostRoom();
+    releaseHistoryGuard();
+  } else {
+    armHistoryGuard();
+  }
+
+  // Mise à jour HUD
+  if (!isHost && st.me) {
+    document.getElementById("hudScore").textContent = `${st.me.score} pts`;
+    document.getElementById("hudStreak").textContent = `Série : ${st.me.streak}`;
+  } else if (isHost) {
+    const onlineN = typeof st.onlineCount === "number" ? st.onlineCount : st.playerCount;
+    document.getElementById("hudScore").textContent = (st.phase !== "lobby" && onlineN < st.playerCount)
+      ? `${onlineN}/${st.playerCount} en ligne`
+      : `${st.playerCount} joueur${st.playerCount > 1 ? "s" : ""}`;
+    document.getElementById("hudStreak").textContent = st.qIdx >= 0 ? `Q ${st.qIdx + 1}/${st.totalQ}` : "Salle ouverte";
+  }
+
+  // PHASE 1 : LOBBY
+  if (st.phase === "lobby") {
+    if (isHost) {
+      showOnlyView("viewHostLobby");
+      document.getElementById("hostLobbyPin").textContent = formatPin(st.pin);
+      document.getElementById("hostPlayerCountLabel").textContent =
+        st.playerCount === 0
+          ? "0 élève connecté — En attente des joueurs..."
+          : `${st.playerCount} élève${st.playerCount > 1 ? "s" : ""} prêt${st.playerCount > 1 ? "s" : ""} à jouer !`;
+      const wall = document.getElementById("hostPlayersWall");
+      wall.innerHTML = "";
+      if (st.players.length === 0) {
+        wall.innerHTML = `<span style="color:var(--muted);">Les prénoms des élèves apparaissent ici en direct dès qu'ils valident le Code PIN...</span>`;
+      } else {
+        st.players.forEach(p => {
+          const chip = document.createElement("span");
+          chip.className = "player-chip";
+          chip.textContent = p.name + " ";
+          const kb = document.createElement("button");
+          kb.type = "button";
+          kb.className = "kick-btn";
+          kb.setAttribute("aria-label", `Retirer ${p.name}`);
+          kb.textContent = "\u00D7";
+          kb.onclick = () => hostAction("kick", { targetId: p.id });
+          chip.appendChild(kb);
+          wall.appendChild(chip);
+        });
+      }
+    } else {
+      showOnlyView("viewPlayerLobby");
+      document.getElementById("playerWelcomeTitle").textContent = `Prêt(e), ${st.me ? st.me.name : session.playerName} !`;
+      document.getElementById("playerLobbyCount").textContent = `Joueurs connectés dans la classe : ${st.playerCount}`;
+    }
+    return;
+  }
+
+  // PHASE 2 & 3 : QUESTION EN COURS OU RÉVÉLATION
+  if (st.phase === "question" || st.phase === "reveal") {
+    showOnlyView("viewGameQuestion");
+    const q = st.question;
+    if (!q) return;
+
+    document.getElementById("liveQCounter").textContent = `Question ${st.qIdx + 1} / ${st.totalQ}`;
+    document.getElementById("liveQCat").textContent = q.catLabel;
+    const ansChip = document.getElementById("liveAnsCountChip");
+    ansChip.classList.remove("hidden");
+    const expectedCount = typeof st.activeExpectedCount === "number" ? st.activeExpectedCount : st.playerCount;
+    if (isHost && ((st.offlineCount || 0) > 0 || (st.afkCount || 0) > 0)) {
+      const notes = [];
+      if (st.offlineCount > 0) notes.push(`${st.offlineCount} hors-ligne`);
+      if (st.afkCount > 0) notes.push(`${st.afkCount} en pause`);
+      ansChip.textContent = `Réponses : ${st.answerCount} / ${expectedCount} (${notes.join(", ")})`;
+    } else {
+      ansChip.textContent = `Réponses : ${st.answerCount} / ${expectedCount}`;
+    }
+    document.getElementById("liveQText").textContent = q.q;
+    document.getElementById("soloNextWrap").classList.add("hidden");
+
+    const qRenderKey = `${st.pin}_${st.qIdx}_${isHost ? "host" : session.playerId}`;
+    const grid = document.getElementById("liveAnswersGrid");
+    const hostLetters = ["A", "B", "C", "D"];
+    const perm = isHost
+      ? [0, 1, 2, 3]
+      : buildPlayerPermutation(`${st.pin}_${st.qIdx}_${session.playerId || "p"}`);
+    session.currentPerm = perm;
+
+    if (session.renderedQuestionKey !== qRenderKey) {
+      session.renderedQuestionKey = qRenderKey;
+      session.liveQuestionShownAtMs = performance.now();
+      grid.innerHTML = "";
+      perm.forEach((origIdx, localIdx) => {
+        const optText = q.opts[origIdx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isHost ? "ans-tile tile-host" : `ans-tile tile-${localIdx}`;
+        btn.innerHTML = `
+          <span class="shape-box" aria-hidden="true">${isHost ? hostLetters[localIdx] : SHAPES[localIdx]}</span>
+          <span style="flex:1;">${optText}</span>
+          ${!isHost ? `<span style="font-size:12.5px; background:rgba(31,41,55,0.09); padding:3px 8px; border-radius:6px;">Touche ${localIdx + 1}</span>` : ""}
+        `;
+        if (isHost) {
+          btn.disabled = true;
+          btn.style.cursor = "default";
+        } else {
+          btn.onclick = () => sendLiveAnswer(localIdx);
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    const tiles = grid.querySelectorAll(".ans-tile");
+    const timerBox = document.getElementById("liveTimerBox");
+    const btnClose = document.getElementById("btnHostCloseNow");
+    const btnToLb = document.getElementById("btnHostToLb");
+    const barsEl = document.getElementById("hostBarsChart");
+    const waitBanner = document.getElementById("playerWaitingBanner");
+    const afkNotice = document.getElementById("playerAfkNotice");
+    const fbBox = document.getElementById("liveFeedbackBox");
+
+    if (st.phase === "question") {
+      timerBox.classList.remove("hidden");
+      tickLiveCountdown();
+      btnClose.classList.toggle("hidden", !isHost);
+      btnToLb.classList.add("hidden");
+      barsEl.classList.add("hidden");
+      fbBox.classList.add("hidden");
+      const crefPending = document.getElementById("liveCourseRefBox");
+      if (crefPending) crefPending.innerHTML = "";
+
+      if (!isHost && st.me?.answered) {
+        if (afkNotice) afkNotice.classList.add("hidden");
+        const myLocalChoice = perm.indexOf(st.me.choice);
+        waitBanner.classList.remove("hidden");
+        document.getElementById("playerWaitingSub").textContent = `Réponses enregistrées dans la classe : ${st.answerCount} / ${expectedCount}`;
+        tiles.forEach((b, localIdx) => {
+          b.disabled = true;
+          b.classList.toggle("dimmed", localIdx !== myLocalChoice);
+        });
+      } else if (!isHost) {
+        if (afkNotice) afkNotice.classList.toggle("hidden", !st.me?.afk);
+        waitBanner.classList.add("hidden");
+        tiles.forEach(b => { b.disabled = false; b.classList.remove("dimmed", "correct-reveal"); });
+      } else {
+        if (afkNotice) afkNotice.classList.add("hidden");
+      }
+    } else {
+      // PHASE REVEAL
+      if (afkNotice) afkNotice.classList.add("hidden");
+      timerBox.classList.remove("urgent");
+      timerBox.textContent = "\u2713";
+      btnClose.classList.add("hidden");
+      waitBanner.classList.add("hidden");
+
+      if (isHost) {
+        btnToLb.classList.remove("hidden");
+        btnToLb.textContent = (st.qIdx + 1 >= st.totalQ) ? "Voir le Podium Final \uD83C\uDFC6" : "Voir le Classement \u2192";
+      } else {
+        btnToLb.classList.add("hidden");
+      }
+
+      const localCorrectIdx = perm.indexOf(q.correctIdx);
+
+      // Tuiles bonne/mauvaises réponses (selon l'ordre local de cet écran)
+      tiles.forEach((b, localIdx) => {
+        b.disabled = true;
+        b.classList.remove("dimmed", "correct-reveal");
+        if (localIdx === localCorrectIdx) b.classList.add("correct-reveal");
+        else b.classList.add("dimmed");
+      });
+
+      // Graphique en barres des réponses de la classe (aligné sur A/B/C/D au projecteur, ou sur l'ordre local sur le PC élève)
+      if (Array.isArray(q.counts)) {
+        const maxC = Math.max(1, ...q.counts);
+        barsEl.innerHTML = "";
+        perm.forEach((origIdx, localIdx) => {
+          const cnt = q.counts[origIdx] || 0;
+          const isCorrectOrig = origIdx === q.correctIdx;
+          const hPct = Math.max(10, Math.round((cnt / maxC) * 88));
+          const col = document.createElement("div");
+          col.className = "bar-col";
+          const barClass = isHost
+            ? (isCorrectOrig ? "bar-host-correct" : "bar-host-neutral")
+            : `bar-${localIdx}`;
+          const bottomLabel = isHost ? hostLetters[localIdx] : SHAPES[localIdx];
+          col.innerHTML = `
+            <div class="bar-count">${isCorrectOrig ? "\u2705 " : ""}${cnt}</div>
+            <div class="bar-fill ${barClass}" style="height:${hPct}px;"></div>
+            <div style="font-size:15px; font-weight:bold;">${bottomLabel}</div>
+          `;
+          barsEl.appendChild(col);
+        });
+        barsEl.classList.remove("hidden");
+      }
+
+      // Son une seule fois à la révélation
+      const sndKey = `rev_${st.pin}_${st.qIdx}`;
+      if (session.lastSoundKey !== sndKey) {
+        session.lastSoundKey = sndKey;
+        if (isHost || st.me?.lastIsOk) playTone([523.25, 659.25, 783.99], 0.1, "triangle");
+        else playTone([230, 180], 0.13, "sawtooth");
+      }
+
+      // Bannière feedback
+      fbBox.classList.remove("hidden");
+      if (isHost) {
+        fbBox.className = "feedback-banner fb-ok";
+        document.getElementById("liveFbTitle").textContent = `Bonne réponse : ${q.opts[q.correctIdx]}`;
+        const okTotal = Array.isArray(q.counts) ? q.counts[q.correctIdx] : 0;
+        document.getElementById("liveFbRankOrPts").textContent = `${okTotal} / ${st.playerCount} ont trouvé !`;
+      } else if (st.me) {
+        const won = !!st.me.lastIsOk;
+        session.liveMaxStreak = Math.max(session.liveMaxStreak || 1, st.me.streak || 1);
+        if (!won) {
+          if (!session.liveMissedMap) session.liveMissedMap = {};
+          session.liveMissedMap[st.qIdx] = { id: resolveKahootQuestionId(q), qIdx: st.qIdx + 1, cat: q.catLabel, q: q.q };
+        }
+        fbBox.className = "feedback-banner " + (won ? "fb-ok" : "fb-err");
+        document.getElementById("liveFbTitle").textContent = won
+          ? `\u2705 Exact ! +${st.me.lastPts} points${st.me.streak >= 2 ? ` (Série \uD83D\uDD25 ${st.me.streak})` : ""}`
+          : `\u274C Dommage ! Bonne réponse : ${q.opts[q.correctIdx]}`;
+        document.getElementById("liveFbRankOrPts").textContent = st.me.rank
+          ? `Place actuelle : ${st.me.rank}${st.me.rank === 1 ? "er" : "e"} (${st.me.score} pts)`
+          : `${st.me.score} pts`;
+      }
+      document.getElementById("liveFbExp").textContent = q.exp || "";
+      const crefEl = document.getElementById("liveCourseRefBox");
+      if (crefEl) {
+        const qid = resolveKahootQuestionId(q);
+        crefEl.innerHTML = (window.ARWCourseCatalog && qid)
+          ? window.ARWCourseCatalog.renderCourseRefHtml(window.ARWCourseCatalog.getKahootRef(qid))
+          : "";
+      }
+    }
+    return;
+  }
+
+  // PHASE 4 : CLASSEMENT INTERMÉDIAIRE
+  if (st.phase === "leaderboard") {
+    showOnlyView("viewLeaderboard");
+    document.getElementById("lbHeading").textContent = `Top de la classe — Question ${st.qIdx + 1} / ${st.totalQ}`;
+    document.getElementById("btnHostNextQ").classList.toggle("hidden", !isHost);
+
+    const pBox = document.getElementById("playerLbPersonal");
+    if (!isHost && st.me) {
+      pBox.classList.remove("hidden");
+      pBox.textContent = `${st.me.name} : tu es actuellement ${st.me.rank}${st.me.rank === 1 ? "er" : "e"} avec ${st.me.score} points !`;
+    } else {
+      pBox.classList.add("hidden");
+    }
+
+    const renderLbRow = (p, i) => {
+      const row = document.createElement("div");
+      const isInactive = isHost && (p.online === false || p.afk);
+      row.className = "lb-row"
+        + (i === 0 ? " top-1" : (i === 1 ? " top-2" : (i === 2 ? " top-3" : "")))
+        + (isInactive ? " is-inactive" : "");
+      const medal = i === 0 ? "\uD83E\uDD47 " : (i === 1 ? "\uD83E\uDD48 " : (i === 2 ? "\uD83E\uDD49 " : `${i + 1}. `));
+      let statusBadge = "";
+      if (isHost) {
+        if (p.online === false) statusBadge = `<span class="lb-status-pill is-offline">Hors-ligne</span>`;
+        else if (p.afk) statusBadge = `<span class="lb-status-pill is-afk">En pause</span>`;
+      }
+      const leftSpan = document.createElement("span");
+      leftSpan.innerHTML = `${medal}${escapeHtml(p.name)} ${p.streak >= 3 ? `<span style="font-size:14px; color:#FBBF24;">\uD83D\uDD25 ${p.streak}</span>` : ""}${statusBadge}`;
+
+      const rightWrap = document.createElement("span");
+      rightWrap.style.cssText = "display:inline-flex; align-items:center; gap:10px;";
+      const ptsSpan = document.createElement("span");
+      ptsSpan.style.color = "var(--accent)";
+      ptsSpan.innerHTML = `${p.score} pts ${p.lastGain > 0 ? `<span style="font-size:13.5px; color:var(--ok);">(+${p.lastGain})</span>` : ""}`;
+      rightWrap.appendChild(ptsSpan);
+
+      if (isHost) {
+        const kb = document.createElement("button");
+        kb.type = "button";
+        kb.className = "kick-btn";
+        kb.title = `Retirer ${p.name} de la partie`;
+        kb.setAttribute("aria-label", `Retirer ${p.name}`);
+        kb.textContent = "\u00D7";
+        kb.onclick = () => hostAction("kick", { targetId: p.id });
+        rightWrap.appendChild(kb);
+      }
+
+      row.appendChild(leftSpan);
+      row.appendChild(rightWrap);
+      return row;
+    };
+
+    const box = document.getElementById("lbRowsContainer");
+    box.innerHTML = "";
+    st.players.slice(0, 8).forEach((p, i) => box.appendChild(renderLbRow(p, i)));
+
+    const extraWrap = document.getElementById("lbHostExtraWrap");
+    const extraSummary = document.getElementById("lbHostExtraSummary");
+    const extraRows = document.getElementById("lbHostExtraRows");
+    if (extraWrap && extraSummary && extraRows) {
+      extraRows.innerHTML = "";
+      const rest = isHost ? st.players.slice(8) : [];
+      if (isHost && rest.length > 0) {
+        const inactiveRest = rest.filter(p => p.online === false || p.afk).length;
+        extraSummary.textContent = `Autres joueurs dans la salle (${rest.length}${inactiveRest > 0 ? ` — dont ${inactiveRest} hors-ligne / en pause` : ""})`;
+        rest.forEach((p, idx) => extraRows.appendChild(renderLbRow(p, idx + 8)));
+        extraWrap.classList.remove("hidden");
+      } else {
+        extraWrap.classList.add("hidden");
+      }
+    }
+    return;
+  }
+
+  // PHASE 5 : PODIUM FINAL
+  if (st.phase === "ended") {
+    clearSavedKahootRoom();
+    showOnlyView("viewFinalPodium");
+    const sndKey = `end_${st.pin}`;
+    if (session.lastSoundKey !== sndKey) {
+      session.lastSoundKey = sndKey;
+      launchConfetti();
+      playTone([523.25, 659.25, 783.99, 1046.5], 0.13, "triangle");
+    }
+
+    document.getElementById("btnExportCsv").classList.toggle("hidden", !isHost);
+    if (!isHost && st.me) {
+      document.getElementById("finalHeadline").textContent = `Bravo ${st.me.name} ! Tu termines ${st.me.rank}${st.me.rank === 1 ? "er" : "e"} !`;
+      document.getElementById("finalSubline").textContent = `Score final : ${st.me.score} points • ${st.me.correctCount} / ${st.totalQ} bonnes réponses`;
+    } else {
+      document.getElementById("finalHeadline").textContent = "Grand Podium Final de la Classe !";
+      document.getElementById("finalSubline").textContent = `${st.playerCount} participant${st.playerCount > 1 ? "s" : ""} sur ${st.totalQ} questions`;
+    }
+
+    const pod = document.getElementById("podiumBoxes");
+    pod.innerHTML = "";
+    const p1 = st.players[0], p2 = st.players[1], p3 = st.players[2];
+    const order = [
+      { p: p2, cls: "podium-2", label: "\uD83E\uDD48 2e PLACE" },
+      { p: p1, cls: "podium-1", label: "\uD83E\uDD47 1re PLACE" },
+      { p: p3, cls: "podium-3-box", label: "\uD83E\uDD49 3e PLACE" }
+    ];
+    order.forEach(slot => {
+      if (!slot.p) return;
+      const d = document.createElement("div");
+      d.className = `podium-step ${slot.cls}`;
+      d.innerHTML = `
+        <div style="font-size:13px; font-weight:bold; opacity:0.9;">${slot.label}</div>
+        <div style="font-size:22px; font-weight:bold; margin:8px 0;">${escapeHtml(slot.p.name)}</div>
+        <div style="font-size:18px; font-weight:800;">${slot.p.score} pts</div>
+        <div style="font-size:13px; margin-top:4px;">${slot.p.correctCount} / ${st.totalQ} justes</div>
+      `;
+      pod.appendChild(d);
+    });
+
+    const full = document.getElementById("finalFullList");
+    full.innerHTML = "";
+    st.players.forEach((p, idx) => {
+      const r = document.createElement("div");
+      r.className = "lb-row";
+      r.innerHTML = `
+        <span>#${idx + 1} &mdash; ${escapeHtml(p.name)}</span>
+        <span>${p.correctCount}/${st.totalQ} &bull; <strong style="color:var(--accent);">${p.score} pts</strong></span>
+      `;
+      full.appendChild(r);
+    });
+
+    if (!isHost) {
+      renderKahootMissedCourseReview(Object.values(session.liveMissedMap || {}));
+    } else {
+      renderKahootMissedCourseReview([]);
+    }
+
+    // Télémétrie automatique vers Cloudflare D1 (Joueur OU Hôte Enseignant)
+    if (window.ARWPassport) {
+      if (!isHost && st.me && session.liveRecordedKey !== st.pin) {
+        session.liveRecordedKey = st.pin;
+        const samples = Array.isArray(session.liveReadSamples) ? session.liveReadSamples : [];
+        const avgReadMs = samples.length > 0
+          ? Math.round(samples.reduce((a, b) => a + b, 0) / samples.length)
+          : null;
+        const durationSec = session.liveStartedAtMs
+          ? Math.max(5, Math.round((Date.now() - session.liveStartedAtMs) / 1000))
+          : st.totalQ * 15;
+        const totalQ = Math.max(1, st.totalQ || 15);
+        const pct = Math.round((st.me.correctCount / totalQ) * 100);
+        window.ARWPassport.recordActivity({
+          attemptId: `khlive-${st.pin}-${(window.ARWPassport.getUser()?.id || "anon").slice(-10)}`,
+          gameId: "kahoot_live",
+          completed: true,
+          score: st.me.correctCount,
+          maxScore: totalQ,
+          pct,
+          durationSec,
+          rigorScore: pct,
+          avgReadMs,
+          mistakes: Math.max(0, totalQ - st.me.correctCount),
+          maxCombo: session.liveMaxStreak || 1,
+          details: {
+            pin: st.pin,
+            points: st.me.score,
+            rank: st.me.rank,
+            playerCount: st.playerCount,
+            missedQuestions: Object.values(session.liveMissedMap || {})
+          }
+        });
+      } else if (isHost && session.hostRecordedKey !== st.pin) {
+        session.hostRecordedKey = st.pin;
+        const totalQ = Math.max(1, st.totalQ || 15);
+        const playersArr = Array.isArray(st.players) ? st.players : [];
+        const avgPct = playersArr.length > 0
+          ? Math.round(playersArr.reduce((acc, p) => acc + ((p.correctCount || 0) / totalQ) * 100, 0) / playersArr.length)
+          : 0;
+        const selTopic = document.getElementById("selHostTopic");
+        const topicText = selTopic && selTopic.selectedOptions[0]
+          ? selTopic.selectedOptions[0].textContent
+          : "Grand Quiz Kahoot Live";
+        window.ARWPassport.recordKahootSession({
+          sessionId: `khroom-${st.pin}-${Date.now().toString(36)}`,
+          pin: st.pin,
+          topic: topicText,
+          questionCount: totalQ,
+          playerCount: playersArr.length,
+          avgPct,
+          summary: {
+            podium: playersArr.slice(0, 10).map((p, i) => ({
+              rank: i + 1,
+              name: p.name,
+              score: p.score,
+              correctCount: p.correctCount,
+              totalQ
+            }))
+          }
+        });
+      }
+    }
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function exportResultsCsv() {
+  const st = session.lastState;
+  if (!st || !Array.isArray(st.players)) return;
+  const lines = ["Rang;Eleve;Score;Bonnes_Reponses;Sur"];
+  st.players.forEach((p, idx) => {
+    lines.push(`${idx + 1};"${String(p.name).replace(/"/g, '""')}";${p.score};${p.correctCount};${st.totalQ}`);
+  });
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kahoot_resultats_PIN_${st.pin}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+/* ==================== MODE ENTRAÎNEMENT SOLO (SANS CODE PIN) ==================== */
+function startSoloPractice() {
+  if (window.ARWPassport && !window.ARWPassport.getUser()) {
+    window.ARWPassport.openLoginModal("student");
+    return;
+  }
+  if (session.mode === "player" && session.pin) {
+    notifyLeaveRoom("explicit");
+  }
+  clearSavedKahootRoom();
+  stopConnections();
+  const afkNotice = document.getElementById("playerAfkNotice");
+  if (afkNotice) afkNotice.classList.add("hidden");
+  const selSolo = document.getElementById("selSoloTopic");
+  const soloTopic = selSolo ? selSolo.value : "dossier02";
+  session.soloTopicLabel = selSolo && selSolo.selectedOptions[0] ? selSolo.selectedOptions[0].textContent : soloTopic;
+  session.mode = "solo";
+  session.soloDeck = buildShuffledDeck(soloTopic, "full");
+  session.soloIdx = 0;
+  session.soloScore = 0;
+  session.soloStreak = 0;
+  session.soloMaxStreak = 1;
+  session.soloCorrect = 0;
+  session.soloStartedAtMs = Date.now();
+  session.soloReadSamples = [];
+  session.soloMissed = [];
+  session.soloAttemptId = "khsolo-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  document.getElementById("hudPin").classList.add("hidden");
+  renderSoloQuestion();
+}
+
+function renderSoloQuestion() {
+  if (session.countdownTimer) clearInterval(session.countdownTimer);
+  showOnlyView("viewGameQuestion");
+  session.soloAnswered = false;
+  const q = session.soloDeck[session.soloIdx];
+
+  document.getElementById("liveQCounter").textContent = `Solo — Question ${session.soloIdx + 1} / ${session.soloDeck.length}`;
+  document.getElementById("liveQCat").textContent = q.catLabel;
+  document.getElementById("liveAnsCountChip").classList.add("hidden");
+  document.getElementById("btnHostCloseNow").classList.add("hidden");
+  document.getElementById("btnHostToLb").classList.add("hidden");
+  document.getElementById("hostBarsChart").classList.add("hidden");
+  document.getElementById("playerWaitingBanner").classList.add("hidden");
+  document.getElementById("liveFeedbackBox").classList.add("hidden");
+  const crefSoloClear = document.getElementById("liveCourseRefBox");
+  if (crefSoloClear) crefSoloClear.innerHTML = "";
+  document.getElementById("liveQText").textContent = q.q;
+
+  const grid = document.getElementById("liveAnswersGrid");
+  grid.innerHTML = "";
+  q.opts.forEach((optText, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `ans-tile tile-${i}`;
+    btn.innerHTML = `
+      <span class="shape-box" aria-hidden="true">${SHAPES[i]}</span>
+      <span style="flex:1;">${optText}</span>
+      <span style="font-size:12.5px; background:rgba(31,41,55,0.09); padding:3px 8px; border-radius:6px;">Touche ${i + 1}</span>
+    `;
+    btn.onclick = () => soloPickAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  const soloTotalSec = document.body.classList.contains("dys-mode") ? 45 : 35;
+  let rem = soloTotalSec;
+  session.soloDurationMs = soloTotalSec * 1000;
+  session.soloStartMs = performance.now();
+  const tb = document.getElementById("liveTimerBox");
+  tb.classList.remove("urgent");
+  tb.textContent = String(soloTotalSec);
+  session.countdownTimer = setInterval(() => {
+    rem--;
+    tb.textContent = String(Math.max(0, rem));
+    if (rem <= 5 && rem > 0) tb.classList.add("urgent");
+    if (rem <= 0) {
+      clearInterval(session.countdownTimer);
+      soloPickAnswer(-1);
+    }
+  }, 1000);
+}
+
+function soloPickAnswer(choiceIdx) {
+  if (session.soloAnswered) return;
+  session.soloAnswered = true;
+  if (session.countdownTimer) clearInterval(session.countdownTimer);
+
+  const q = session.soloDeck[session.soloIdx];
+  const isOk = choiceIdx === q.correctIdx;
+  document.querySelectorAll("#liveAnswersGrid .ans-tile").forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correctIdx) b.classList.add("correct-reveal");
+    else b.classList.add("dimmed");
+  });
+
+  let pts = 0;
+  const answerTimeMs = Math.max(250, Math.round(performance.now() - session.soloStartMs));
+  if (Array.isArray(session.soloReadSamples)) session.soloReadSamples.push(answerTimeMs);
+  if (isOk) {
+    const maxWindowMs = session.soloDurationMs || 35000;
+    const ratio = Math.min(1, (performance.now() - session.soloStartMs) / maxWindowMs);
+    session.soloStreak++;
+    session.soloMaxStreak = Math.max(session.soloMaxStreak || 1, session.soloStreak);
+    session.soloCorrect++;
+    pts = Math.round(1000 * (1 - ratio * 0.5)) + Math.min(300, (session.soloStreak - 1) * 100);
+    session.soloScore += pts;
+    playTone([523.25, 659.25, 783.99], 0.09, "triangle");
+  } else {
+    session.soloStreak = 0;
+    if (Array.isArray(session.soloMissed)) {
+      session.soloMissed.push({ id: q.id, qIdx: session.soloIdx + 1, cat: q.catLabel, q: q.q });
+    }
+    playTone([230, 180], 0.13, "sawtooth");
+  }
+
+  document.getElementById("hudScore").textContent = `${session.soloScore} pts`;
+  document.getElementById("hudStreak").textContent = `Série : ${session.soloStreak}`;
+
+  const fb = document.getElementById("liveFeedbackBox");
+  fb.className = "feedback-banner " + (isOk ? "fb-ok" : "fb-err");
+  document.getElementById("liveFbTitle").textContent = isOk ? `\u2705 Exact ! +${pts} pts` : `\u274C Bonne réponse : ${q.opts[q.correctIdx]}`;
+  document.getElementById("liveFbRankOrPts").textContent = `${session.soloCorrect} / ${session.soloIdx + 1} justes`;
+  document.getElementById("liveFbExp").textContent = q.exp;
+  const crefSoloEl = document.getElementById("liveCourseRefBox");
+  if (crefSoloEl) {
+    const qid = resolveKahootQuestionId(q);
+    crefSoloEl.innerHTML = (window.ARWCourseCatalog && qid)
+      ? window.ARWCourseCatalog.renderCourseRefHtml(window.ARWCourseCatalog.getKahootRef(qid))
+      : "";
+  }
+  document.getElementById("soloNextWrap").classList.remove("hidden");
+  fb.classList.remove("hidden");
+}
+
+function soloNextQuestion() {
+  session.soloIdx++;
+  if (session.soloIdx < session.soloDeck.length) {
+    renderSoloQuestion();
+  } else {
+    showOnlyView("viewFinalPodium");
+    launchConfetti();
+    document.getElementById("btnExportCsv").classList.add("hidden");
+    document.getElementById("finalHeadline").textContent = "Entraînement Solo terminé !";
+    document.getElementById("finalSubline").textContent = `Score : ${session.soloScore} points • ${session.soloCorrect} / ${session.soloDeck.length} bonnes réponses`;
+    document.getElementById("podiumBoxes").innerHTML = "";
+    document.getElementById("finalFullList").innerHTML = "";
+    renderKahootMissedCourseReview(session.soloMissed || []);
+
+    if (window.ARWPassport) {
+      const totalQ = Math.max(1, session.soloDeck.length);
+      const pct = Math.round((session.soloCorrect / totalQ) * 100);
+      const samples = Array.isArray(session.soloReadSamples) ? session.soloReadSamples : [];
+      const avgReadMs = samples.length > 0
+        ? Math.round(samples.reduce((a, b) => a + b, 0) / samples.length)
+        : null;
+      const durationSec = session.soloStartedAtMs
+        ? Math.max(10, Math.round((Date.now() - session.soloStartedAtMs) / 1000))
+        : totalQ * 12;
+      window.ARWPassport.recordActivity({
+        attemptId: session.soloAttemptId,
+        gameId: "kahoot_solo",
+        completed: true,
+        score: session.soloCorrect,
+        maxScore: totalQ,
+        pct,
+        durationSec,
+        rigorScore: pct,
+        avgReadMs,
+        mistakes: Math.max(0, totalQ - session.soloCorrect),
+        maxCombo: session.soloMaxStreak || 1,
+        details: {
+          topic: session.soloTopicLabel || "Solo",
+          points: session.soloScore,
+          missedQuestions: session.soloMissed || []
+        }
+      });
+    }
+  }
+}
+
+// Raccourcis clavier 1, 2, 3, 4 pour répondre rapidement
+document.addEventListener("keydown", (e) => {
+  if (document.getElementById("viewGameQuestion").classList.contains("hidden")) return;
+  if (["1", "2", "3", "4"].includes(e.key)) {
+    const idx = parseInt(e.key, 10) - 1;
+    if (session.mode === "player" && session.lastState?.phase === "question" && !session.lastState.me?.answered) {
+      e.preventDefault();
+      sendLiveAnswer(idx);
+    } else if (session.mode === "solo" && !session.soloAnswered) {
+      e.preventDefault();
+      soloPickAnswer(idx);
+    }
+  }
+});
+
+function launchConfetti() {
+  const cv = document.getElementById("confettiCanvas");
+  cv.classList.remove("hidden");
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const ctx = cv.getContext("2d");
+  const cols = ["#38BDF8", "#22C55E", "#FBBF24", "#C084FC", "#F43F5E"];
+  const parts = Array.from({ length: 95 }, () => ({
+    x: Math.random() * cv.width, y: -20 - Math.random() * 160,
+    vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4,
+    sz: 6 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  let frames = 0;
+  function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.sz, p.sz * 0.65); });
+    if (++frames < 135) requestAnimationFrame(tick);
+    else cv.classList.add("hidden");
+  }
+  tick();
+}
+
+try {
+  if (sessionStorage.getItem("arw_dys") === "1") applyDys(true);
+} catch (e) {}
+</script>
+<script src="cours_catalogue.js?v=20261215e"></script>
+<script src="passport.js?v=20261216a"></script>
+<script>
+  if (window.ARWPassport) {
+    let lastKahootUserId = null;
+    let triedAutoResumeOnReload = false;
+    window.ARWPassport.init({
+      mountSelector: ".hud-stats",
+      requireAuth: true,
+      onReady: function (user) {
+        if (lastKahootUserId && (!user || user.id !== lastKahootUserId) && session && session.mode) {
+          notifyLeaveRoom("explicit");
+          clearSavedKahootRoom();
+          allowUnguardedUnload = true;
+          location.reload();
+          return;
+        }
+        lastKahootUserId = user ? user.id : null;
+        const nameEl = document.getElementById("lockedJoinName");
+        const hostPanel = document.getElementById("teacherHostPanel");
+        const entryGrid = document.querySelector(".entry-grid");
+        if (user) {
+          nameEl.textContent = user.publicDisplayName + (user.className ? " (" + user.className + ")" : "");
+          const isTeacher = window.ARWPassport.isTeacher();
+          if (hostPanel) hostPanel.classList.toggle("hidden", !isTeacher);
+          if (entryGrid) {
+            entryGrid.style.gridTemplateColumns = isTeacher ? "" : "minmax(0, 1.3fr) minmax(0, 1fr)";
+          }
+          // Si l'élève a rafraîchi sa page (F5) ou est revenu par erreur (Précédent), reprendre sa place unique automatiquement
+          if (!triedAutoResumeOnReload && (!session.mode || session.mode === "none")) {
+            triedAutoResumeOnReload = true;
+            const savedRoom = readSavedKahootRoom();
+            if (!isTeacher && savedRoom && savedRoom.userId === user.id && savedRoom.pin) {
+              joinLiveRoom({ autoPin: savedRoom.pin, silentResume: true }).then(() => {
+                if (session.mode === "player") showKToast("Tu as retrouvé ta place dans la partie !");
+              });
+            }
+            if (isTeacher) checkHostResume(user);
+          }
+        } else {
+          nameEl.textContent = "non connecté";
+          if (hostPanel) hostPanel.classList.add("hidden");
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>

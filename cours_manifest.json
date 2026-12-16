@@ -1,0 +1,180 @@
+{
+  "documents": [
+    {
+      "id": "charte",
+      "folder": "charte",
+      "badge": "Règles du cours",
+      "title": "Charte du cours et d'évaluation — Formation Numérique (1re S1)",
+      "shortTitle": "Charte du cours FMTTN",
+      "sourcePath": "0_Organisation_et_Planning/Charte_Cours_FMTTN.pdf",
+      "slug": "Charte_Cours_FMTTN.pdf",
+      "published": true,
+      "summary": "Fonctionnement des leçons, couleurs de validation, règles de rangement des sous-dossiers et contrat copier-coller / IA."
+    },
+    {
+      "id": "arcade",
+      "folder": "00_Projet-Jeu-Arcade",
+      "badge": "Projet Fil Rouge",
+      "title": "Projet Fil Rouge : Créer ton jeu vidéo (MakeCode Arcade)",
+      "shortTitle": "Projet Fil Rouge : Jeu Vidéo Arcade",
+      "sourcePath": "1_Cours_et_Referentiels/Projet_Fil_Rouge_Game_Jam_Arcade/Projet_Fil_Rouge_1re_MakeCode_Arcade.pdf",
+      "slug": "00_Projet_Fil_Rouge_1re_MakeCode_Arcade.pdf",
+      "published": true,
+      "summary": "Règles d'accès, sauvegarde obligatoire de la cartouche image .png, démarrage pas à pas et feuille de route des 8 paliers."
+    },
+    {
+      "id": "seq1_l1",
+      "folder": "01_Env-Numerique-IA",
+      "badge": "Leçon 1",
+      "title": "Bienvenue au cours de Numérique ! (Clavier, Dossier & Nuage de mots)",
+      "shortTitle": "Leçon 1 — Bienvenue au cours de Numérique",
+      "sourcePath": "1_Cours_et_Referentiels/Seq1_Env_Numerique_Recherche_IA/Bienvenue au cours de Numérique.pdf",
+      "slug": "01_Lecon1_Bienvenue_Cours_Numerique.pdf",
+      "published": true,
+      "summary": "Boîte à outils du clavier belge, création de ton espace dans Documents, liste de 15 composants dans Bloc-notes et nuage de mots."
+    },
+    {
+      "id": "seq1_l2",
+      "folder": "01_Env-Numerique-IA",
+      "badge": "Leçon 2",
+      "title": "Mission d'exploration : À la découverte de l'Intelligence Artificielle",
+      "shortTitle": "Leçon 2 — À la découverte de l'IA",
+      "sourcePath": "1_Cours_et_Referentiels/Seq1_Env_Numerique_Recherche_IA/À la découverte de l'Intelligence Artificielle.pdf",
+      "slug": "01_Lecon2_Decouverte_Intelligence_Artificielle.pdf",
+      "published": true,
+      "summary": "Enquête documentaire sur Qwant Junior, distinction Source / URL et rédaction personnelle (Recherche, Analyse, Déduction)."
+    },
+    {
+      "id": "seq1_syn",
+      "folder": "01_Env-Numerique-IA",
+      "badge": "Dossier de synthèse",
+      "title": "Dossier de synthèse et de révision — Environnement numérique, Recherche & IA",
+      "shortTitle": "Dossier de synthèse — Séquence 1 (Clavier, PC, Web & IA)",
+      "sourcePath": "1_Cours_et_Referentiels/Seq1_Env_Numerique_Recherche_IA/Synthese_Cours_CT_Numerique.pdf",
+      "slug": "01_Synthese_Cours_CT_Numerique.pdf",
+      "published": true,
+      "summary": "Toute la théorie de la Séquence 1 (clavier, raccourcis Ctrl, composants RAM/ROM/SSD, périphériques, Web/URL, IA & RoTaConFor) + exercices corrigés."
+    },
+    {
+      "id": "seq2_l1",
+      "folder": "02_Mission-Cybersecurite",
+      "badge": "Leçon — Partie 1",
+      "title": "Chapitre 3 : Mission Cybersécurité (Dossiers, Avatar .png/.svg & Interland)",
+      "shortTitle": "Chapitre 3 : Mission Cybersécurité (Partie 1)",
+      "sourcePath": "1_Cours_et_Referentiels/Seq2_Cybersecurite_et_Avatar/Mission_Cybersecurite_Avatar.pdf",
+      "slug": "02_Chapitre3_Mission_Cybersecurite_Avatar.pdf",
+      "published": true,
+      "summary": "Renommage sans espace ni accent, création de l'avatar en .png et .svg, expérience du zoom à 400 %, rapport Bloc-notes et 4 mondes Interland."
+    },
+    {
+      "id": "seq2_syn1",
+      "folder": "02_Mission-Cybersecurite",
+      "badge": "Synthèse & Entraînement",
+      "title": "Synthèse et test d'entraînement — Chapitre 3 : Mission Cybersécurité",
+      "shortTitle": "Synthèse — Mission Cybersécurité (Partie 1)",
+      "sourcePath": "1_Cours_et_Referentiels/Seq2_Cybersecurite_et_Avatar/Synthese_et_Test_Entrainement_Mission_Cybersecurite.pdf",
+      "slug": "02_Synthese_et_Test_Mission_Cybersecurite.pdf",
+      "published": true,
+      "summary": "Résumé complet (règles de nommage, avatar anonyme, tableau .png vs .svg, 4 réflexes Interland) suivi d'un test d'entraînement avec corrigé."
+    },
+    {
+      "id": "seq2_l2",
+      "folder": "02_Mission-Cybersecurite",
+      "badge": "Leçon — Partie 2",
+      "title": "Unité Sécurité — Partie 2 : Vie privée et cyber-risques",
+      "shortTitle": "Unité Sécurité — Partie 2 : Vie privée et cyber-risques",
+      "sourcePath": "1_Cours_et_Referentiels/Seq2_Cybersecurite_et_Avatar/Cybersecurite_Vie_Privee_et_Cyberrisques.pdf",
+      "slug": "02_Cybersecurite_Vie_Privee_et_Cyberrisques.pdf",
+      "published": false,
+      "summary": "Règle belge des 13 ans, mot de passe 12+ caractères, HTTP/HTTPS et piège du cadenas, signalétique PEGI, traces sur poste partagé et numéros 103 / 116 000."
+    },
+    {
+      "id": "seq2_syn2",
+      "folder": "02_Mission-Cybersecurite",
+      "badge": "Fiche de synthèse",
+      "title": "Fiche de synthèse — Unité Sécurité (Parties 1 & 2)",
+      "shortTitle": "Fiche de synthèse — Unité Sécurité",
+      "sourcePath": "1_Cours_et_Referentiels/Seq2_Cybersecurite_et_Avatar/Synthese_Unite_Securite.pdf",
+      "slug": "02_Synthese_Unite_Securite.pdf",
+      "published": false,
+      "summary": "Synthèse récapitulative en 2 pages pour préparer l'évaluation sommative de l'Unité Sécurité."
+    }
+  ],
+  "subfolders": [
+    {
+      "code": "00_Projet-Jeu-Arcade",
+      "title": "Projet Fil Rouge — Mon jeu vidéo MakeCode Arcade",
+      "subtitle": "Activité complémentaire en autonomie quand le travail du jour est terminé — aucune obligation de terminer",
+      "accent": "archipel",
+      "optional": true,
+      "expectedFiles": [
+        {
+          "pattern": "{Nom}_{Prenom}_Jeu-1.png",
+          "kind": "Facultatif — si commencé (.png)",
+          "desc": "Aucune obligation d'avoir commencé ou terminé ce dossier bonus. Si tu crées un mini-jeu en autonomie, sauvegarde ta cartouche image avec l'icône de disquette pour ne pas la perdre sur le PC de la classe."
+        },
+        {
+          "pattern": "{Nom}_{Prenom}_Jeu-2.png (puis Jeu-3…)",
+          "kind": "À ton rythme sur l'année",
+          "desc": "Si tu avances sur d'autres paliers au fil de l'année, change simplement le numéro pour garder tes anciennes versions sans les écraser."
+        }
+      ]
+    },
+    {
+      "code": "01_Env-Numerique-IA",
+      "title": "Séquence 1 — Environnement numérique, Recherche & IA",
+      "subtitle": "Composants de l'ordinateur, nuage de mots et enquête sur l'Intelligence Artificielle",
+      "accent": "quiz",
+      "expectedFiles": [
+        {
+          "pattern": "01_Liste_Numerique_{Nom}_{Prenom}.txt",
+          "kind": "Fichier Bloc-notes (.txt)",
+          "desc": "Ton en-tête complet (CT Numérique, Nom, Prénom, Classe) suivi de ta liste d'au moins 15 composants de l'ordinateur."
+        },
+        {
+          "pattern": "Image de ton nuage de mots (.png ou .jpg)",
+          "kind": "Image téléchargée",
+          "desc": "Ton nuage de mots avec ton Nom, ton Prénom et le mot « Numérique » bien visibles au centre entourés de tes 15 composants."
+        },
+        {
+          "pattern": "Recherche IA - {Nom} {Prenom}.txt",
+          "kind": "Fichier Bloc-notes (.txt)",
+          "desc": "Ton enquête menée sur Qwant Junior structurée en 3 parties (Recherche + URL exacte de la source, Analyse et Déduction avec tes propres mots)."
+        }
+      ]
+    },
+    {
+      "code": "02_Mission-Cybersecurite",
+      "title": "Séquence 2 — Mission Cybersécurité, Avatar & Vie privée",
+      "subtitle": "Avatar anonyme (.png et .svg), rapport Bloc-notes, Interland et Poste Contaminé",
+      "accent": "cyber",
+      "expectedFiles": [
+        {
+          "pattern": "avatar_{nom}_{prenom}.png",
+          "kind": "Image matricielle (.png)",
+          "desc": "Ton avatar anonyme téléchargé au format PNG depuis Avatar Maker et renommé sans espace ni accent."
+        },
+        {
+          "pattern": "avatar_{nom}_{prenom}.svg",
+          "kind": "Image vectorielle (.svg)",
+          "desc": "Le même avatar téléchargé au format vectoriel SVG (qui reste parfaitement net à 400 % dans le navigateur)."
+        },
+        {
+          "pattern": "mission_cybersecurite_{nom}_{prenom}.txt",
+          "kind": "Fichier Bloc-notes (.txt)",
+          "desc": "Ton rapport avec l'en-tête complet expliquant avec tes propres mots les formats PNG et SVG, leurs URL sources et leur différence au zoom."
+        },
+        {
+          "pattern": "Tes 4 certificats Interland (.pdf)",
+          "kind": "4 certificats à ton prénom",
+          "desc": "Les certificats des 4 mondes (Montagne de la Prudence, Tour des Trésors, Rivière de la Réalité, Royaume de la Gentillesse) déplacés depuis Téléchargements."
+        },
+        {
+          "pattern": "rapport_poste_contamine_{nom}_{prenom}.txt",
+          "kind": "Rapport final Poste Contaminé (.txt)",
+          "desc": "Ton bilan enregistré directement dans ce sous-dossier à la fin de l'activité interactive « Mission Poste Contaminé »."
+        }
+      ]
+    }
+  ]
+}

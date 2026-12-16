@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Poste Contaminé — Unité Sécurité | AR Waremme</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='%230284C7'/%3E%3Cpath d='M21 33 L29 41 L44 24' fill='none' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eaf2f9;
+    --bg-1: #f1f6fb;
+    --bg-panel: #ffffff;
+    --bg-card: #ffffff;
+    --bg-deep: #e1ecf6;
+    --border: rgba(15, 23, 42, 0.075);
+    --border-strong: rgba(15, 23, 42, 0.14);
+    --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --accent-tint: #e0f2fe;
+    --accent-tint-fg: #075985;
+    --gold: #92400e;
+    --gold-border: rgba(217, 119, 6, 0.32);
+    --text: #182230;
+    --muted: #556173;
+    --ok: #14532d;
+    --ok-border: #16a34a;
+    --ok-bg: #ecfdf5;
+    --err: #881337;
+    --err-border: #dc2626;
+    --err-bg: #fef2f2;
+    --warn: #78350f;
+    --warn-border: #d97706;
+    --warn-bg: #fffbeb;
+    --font-size: 15.5px;
+    --line-h: 1.55;
+    --universe-bg:
+      linear-gradient(to right, rgba(2, 132, 199, 0.085) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(2, 132, 199, 0.085) 1px, transparent 1px),
+      linear-gradient(to right, rgba(2, 132, 199, 0.042) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(2, 132, 199, 0.042) 1px, transparent 1px);
+    --universe-bg-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  }
+
+  body.dys-mode {
+    --bg: #efe8d8;
+    --bg-1: #e7decb;
+    --bg-panel: #fffdf9;
+    --bg-card: #fffdf9;
+    --bg-deep: #dfd5be;
+    --border: rgba(58, 49, 36, 0.18);
+    --border-strong: rgba(58, 49, 36, 0.32);
+    --accent: #0369a1;
+    --accent-hover: #075985;
+    --accent-tint: #dbeafe;
+    --accent-tint-fg: #1e3a8a;
+    --text: #141c26;
+    --muted: #3f4a5a;
+    --font-size: 17.5px;
+    --line-h: 1.72;
+    --universe-bg: none;
+    letter-spacing: 0.015em;
+  }
+
+  * { box-sizing: border-box; font-style: normal !important; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: var(--font-size);
+    line-height: var(--line-h);
+    background-color: var(--bg);
+    background-image: var(--universe-bg);
+    background-size: var(--universe-bg-size);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.dys-mode { font-family: Arial, Verdana, sans-serif; }
+  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .hidden { display: none !important; }
+
+  /* ==================== TOPBAR ÉPURÉE ==================== */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+    padding: 8px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+  }
+  body.dys-mode .hud { background: var(--bg-panel); }
+  .hud-left { display: flex; align-items: center; gap: 8px; }
+  .hud-brand { display: flex; align-items: center; gap: 9px; }
+  .hud-shield { width: 30px; height: 30px; flex-shrink: 0; }
+  .hud-title { font-weight: 800; font-size: 15.5px; color: var(--text); letter-spacing: -0.01em; }
+  .hud-title span { color: var(--accent); }
+  .hud-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .metrics-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-1);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .metrics-sep { color: var(--muted); opacity: 0.55; }
+  .stat-xp { color: var(--accent-tint-fg); }
+  .stat-combo { color: var(--gold); transition: transform 0.16s; display: inline-block; }
+  .stat-combo.pop { transform: scale(1.16); }
+
+  .hud-btn {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 34px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .hud-btn:hover { background: var(--bg-1); }
+  .hud-btn-lex {
+    background: var(--accent-tint);
+    color: var(--accent-tint-fg);
+    font-weight: 700;
+  }
+  .hud-btn-lex:hover { background: #bae6fd; }
+  .hud-btn-danger {
+    background: var(--err-bg);
+    color: var(--err);
+    border-color: rgba(220, 38, 38, 0.18);
+  }
+  .hud-btn-danger:hover { background: #fee2e2; }
+
+  .settings-menu { position: relative; }
+  .settings-trigger { list-style: none; user-select: none; }
+  .settings-trigger::-webkit-details-marker { display: none; }
+  .settings-trigger::after { content: "▾"; font-size: 11px; color: var(--muted); margin-left: 2px; }
+  .settings-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 240px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    padding: 6px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 80;
+  }
+  .settings-item {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .settings-item:hover { background: var(--bg-1); }
+  .settings-item.active { background: var(--accent-tint); color: var(--accent-tint-fg); }
+
+  /* ==================== CONTENEUR CENTRAL UNIQUE (ZÉRO DISPERSION) ==================== */
+  main {
+    max-width: 880px;
+    margin: 14px auto 40px;
+    padding: 0 18px;
+  }
+
+  /* Barre de progression & 4 niveaux compacts */
+  .mission-rail {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .level-steps {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .lvl-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-1);
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .lvl-pill:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+  .lvl-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .lvl-pill.cleared { background: var(--ok-bg); color: var(--ok); border-color: rgba(22, 163, 74, 0.3); }
+  .lvl-pill.cleared.active { background: var(--ok-border); color: #ffffff; }
+  .lvl-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .badges-mini {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .badge-dot {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg-1);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    opacity: 0.65;
+  }
+  .badge-dot.unlocked {
+    opacity: 1;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--gold-border);
+  }
+  .rail-track {
+    height: 6px;
+    background: var(--bg-deep);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .rail-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+
+  /* ==================== CARTE FOCUS (1 ÉCRAN = 1 DÉFI) ==================== */
+  .focus-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* En-tête du défi avec Chronomètre */
+  .challenge-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .step-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-tint-fg);
+    background: var(--accent-tint);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+
+  .timer-widget {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-widget.reading {
+    background: var(--accent-tint);
+    border-color: rgba(2, 132, 199, 0.25);
+    color: var(--accent-tint-fg);
+  }
+  .timer-widget.gentle-end {
+    background: var(--warn-bg);
+    border-color: rgba(217, 119, 6, 0.30);
+    color: var(--warn);
+  }
+  .timer-widget.relaxed {
+    background: var(--bg-1);
+    border-color: var(--border-strong);
+    color: var(--muted);
+  }
+  .timer-bar-mini {
+    width: 72px;
+    height: 7px;
+    background: rgba(15, 23, 42, 0.10);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-widget.relaxed .timer-bar-mini { display: none; }
+  .timer-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transition: width 0.18s linear, background-color 0.2s ease;
+  }
+  .timer-widget.gentle-end .timer-bar-fill { background: #d97706; }
+  .timer-label { font-size: 13.5px; font-weight: 800; min-width: 98px; text-align: right; }
+
+  /* BLOC 1 : MISE EN SITUATION CLAIREMENT IDENTIFIÉE */
+  .evidence-box {
+    background: var(--bg-1);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid #64748b;
+    border-radius: 10px;
+    padding: 14px 17px 15px;
+    margin-bottom: 14px;
+  }
+  .sit-label {
+    font-size: 11.8px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #334155;
+    padding-bottom: 7px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.085);
+  }
+  .sit-story {
+    margin: 0 0 12px;
+    font-size: 15.2px;
+    line-height: 1.58;
+    color: var(--text);
+  }
+  body.dys-mode .sit-story {
+    font-size: 16.5px;
+    line-height: 1.68;
+  }
+  .sit-caption {
+    font-size: 12.2px;
+    font-weight: 800;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  .sit-cards-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    font-size: 14px;
+  }
+  .sit-mini-card {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 10px 13px;
+    line-height: 1.45;
+  }
+  .sit-settings-list {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .sit-setting-row {
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+  .sit-setting-row:last-child {
+    border-bottom: none;
+  }
+  .evidence-tag {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Mini-simulations visuelles compactes */
+  .sim-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .sim-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #dbeafe;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--accent-tint-fg);
+    flex-shrink: 0;
+  }
+  .sim-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim-chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+  }
+  .sim-chip.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(217, 119, 6, 0.3); }
+  .sim-chip.ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(22, 163, 74, 0.3); }
+
+  .sim-browser {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sim-urlbar {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    word-break: break-all;
+  }
+  .sim-pagebody { padding: 12px 14px; font-size: 14.5px; color: #1e293b; }
+
+  .sim-win {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sim-wintop {
+    background: #2b3a4d;
+    color: #ffffff;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sim-winbody { padding: 12px 14px; font-size: 14.5px; }
+
+  .sim-chat {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px 12px 12px 3px;
+    padding: 12px 14px;
+  }
+  .sim-sender { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
+
+  /* BLOC 2 : L'ÉNONCÉ EN VEDETTE (IMPOSSIBLE À RATER) */
+  .question-spotlight {
+    background: #f8fbff;
+    border: 1px solid rgba(2, 132, 199, 0.24);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  body.dys-mode .question-spotlight { background: #fffdf8; }
+  .q-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-tint-fg);
+    margin-bottom: 4px;
+  }
+  .q-prompt {
+    margin: 0;
+    font-size: 17.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  /* BLOC 3 : SAS DE LECTURE À SON RYTHME (CLIC OU ENTRÉE) + 4 CHOIX */
+  .reading-gate-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--bg-1);
+    border: 1px solid rgba(2, 132, 199, 0.22);
+    color: var(--text);
+    padding: 13px 16px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .choices-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .choice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-family: inherit;
+    font-size: 14.8px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.08s ease;
+  }
+  .choice-card:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #f0f9ff;
+  }
+  .choice-letter {
+    width: 27px;
+    height: 27px;
+    border-radius: 7px;
+    background: var(--bg-1);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .choice-card:hover:not(:disabled) .choice-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .choice-card.is-selected {
+    background: #eff6ff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  .choice-card.is-selected .choice-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .choice-card.is-correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok);
+  }
+  .choice-card.is-correct .choice-letter {
+    background: var(--ok-border);
+    border-color: var(--ok-border);
+    color: #ffffff;
+  }
+  .choice-card.is-wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err);
+  }
+  .choice-card.is-wrong .choice-letter {
+    background: var(--err-border);
+    border-color: var(--err-border);
+    color: #ffffff;
+  }
+  .choice-card.is-muted {
+    opacity: 0.55;
+  }
+
+  /* BLOC 4 : RÉTROACTION SUR LE VOCABULAIRE DU COURS */
+  .feedback-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .feedback-box.ok {
+    background: var(--ok-bg);
+    border-color: rgba(22, 163, 74, 0.28);
+    border-left-color: var(--ok-border);
+    color: var(--ok);
+  }
+  .feedback-box.err {
+    background: var(--err-bg);
+    border-color: rgba(220, 38, 38, 0.25);
+    border-left-color: var(--err-border);
+    color: var(--err);
+  }
+  .fb-title { font-weight: 800; margin-bottom: 4px; font-size: 15px; }
+  .bilan-course-details {
+    margin: 12px 0 14px;
+    border: 1px solid rgba(15, 23, 42, 0.085);
+    border-radius: 11px;
+    background: #ffffff;
+    padding: 11px 15px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.02);
+  }
+  .bilan-course-details > summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 14.2px;
+    color: #0369a1;
+    user-select: none;
+  }
+  .bilan-missed-item {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+  }
+  .bilan-missed-q {
+    font-weight: 700;
+    font-size: 13.8px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  /* BOUTONS & FORMULAIRES */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease, transform 0.08s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #ffffff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ok { background: var(--ok-border); color: #ffffff; }
+  .btn-ok:hover { background: #15803d; }
+  .btn-ghost { background: var(--bg-1); color: var(--text); border-color: var(--border-strong); }
+  .btn-ghost:hover { border-color: var(--accent); background: #ffffff; }
+  .btn-danger { background: #dc2626; color: #ffffff; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+  label.fld { display: block; font-weight: 700; font-size: 13.5px; margin: 9px 0 4px; color: var(--text); }
+  input[type="text"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+  }
+  .form-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 140px;
+    gap: 10px;
+  }
+  @media (max-width: 640px) { .form-row-3 { grid-template-columns: 1fr; } }
+
+  /* FORGE DU MOT DE PASSE */
+  .bot-console {
+    background: var(--bg-1);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .crack-track {
+    height: 10px;
+    background: var(--bg-deep);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .crack-bar { height: 100%; width: 4%; background: #dc2626; transition: width 0.25s, background 0.25s; }
+  .pw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 7px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .pw-item {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pw-item.ok { background: var(--ok-bg); border-color: rgba(22, 163, 74, 0.35); color: var(--ok); }
+
+  /* BILAN FINAL */
+  .rank-hero {
+    background: var(--accent-tint);
+    border: 1px solid rgba(2, 132, 199, 0.25);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .rank-badge { font-size: 22px; font-weight: 800; color: var(--accent-tint-fg); }
+  .score-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  .score-table th, .score-table td {
+    border: 1px solid var(--border-strong);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .score-table th { background: var(--bg-1); font-weight: 800; }
+  .score-table td:nth-child(2) { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* TOAST & FLOATERS */
+  .xp-floater {
+    position: fixed;
+    z-index: 250;
+    pointer-events: none;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--ok);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+    animation: floatUp 1s ease-out forwards;
+  }
+  .xp-floater.bad { color: var(--err); background: var(--err-bg); border-color: var(--err-border); }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -48px); }
+  }
+  #toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 200;
+    background: #182230;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-weight: 600;
+    font-size: 13.5px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    max-width: 360px;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* MODALE LEXIQUE ENRICHI (MET LE CHRONO EN PAUSE) */
+  .lex-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .lex-modal {
+    background: var(--bg-panel);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px 24px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  }
+  .lex-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .lex-search { margin-bottom: 10px; }
+  .lex-list { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .lex-row {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  .lex-term { font-weight: 800; color: var(--accent-tint-fg); }
+
+  /* CARTE & MODALE D'ENREGISTREMENT OBLIGATOIRE DU RAPPORT (.TXT) */
+  .mandatory-save-card {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    border: 1.5px solid var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--text);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .mandatory-save-card.saved {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+  }
+  .ms-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(217, 119, 6, 0.16);
+    color: var(--warn);
+    margin-bottom: 8px;
+  }
+  .mandatory-save-card.saved .ms-badge {
+    background: rgba(22, 163, 74, 0.16);
+    color: var(--ok);
+  }
+  .ms-title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .ms-path-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 12px;
+    font-size: 13.5px;
+  }
+  .ms-folder-chip {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-weight: 700;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: #075985;
+    padding: 4px 10px;
+    border-radius: 7px;
+  }
+  .ms-arrow {
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  dialog.must-save-dialog {
+    background: var(--bg-panel);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    max-width: 560px;
+    width: calc(100% - 28px);
+    padding: 22px 24px;
+    box-shadow: 0 22px 54px rgba(15, 23, 42, 0.24);
+  }
+  dialog.must-save-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+  }
+
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas" class="hidden"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ==================== MODALE LEXIQUE DU COURS (PAUSE AUTO DU CHRONO) ==================== -->
+<div id="lexOverlay" class="lex-overlay hidden" role="dialog" aria-modal="true" aria-label="Lexique officiel du cours" onclick="if(event.target===this) toggleLexique(false)">
+  <div class="lex-modal">
+    <div class="lex-head">
+      <div>
+        <div style="font-size:18.5px; font-weight:800;">Lexique du cours — Vérifie un terme (chrono en pause)</div>
+        <div style="font-size:12.5px; color:var(--muted);">Un mot dans une proposition te fait hésiter ? Cherche sa définition exacte ci-dessous.</div>
+      </div>
+      <button type="button" class="btn btn-primary" style="padding:7px 13px; font-size:13.5px;" onclick="toggleLexique(false)">Reprendre &rarr;</button>
+    </div>
+    <input type="text" id="lexSearch" class="lex-search" placeholder="Filtrer un mot (ex. vectoriel, cookies, e-réputation, Child Focus...)" oninput="filterLexique(this.value)">
+    <div class="lex-list" id="lexList">
+      <div class="lex-row"><span class="lex-term">Achats intégrés :</span> achats payés avec du vrai argent à l'intérieur d'un jeu ou d'une application pour obtenir des tenues, pièces ou packs.</div>
+      <div class="lex-row"><span class="lex-term">Capture d'écran :</span> photo immédiate de ton écran permettant de conserver une preuve datée avant qu'un auteur ne supprime son message.</div>
+      <div class="lex-row"><span class="lex-term">HTTP et HTTPS :</span> en HTTP, les données circulent en clair comme sur une carte postale lisible sur le réseau ; en HTTPS, le trajet est chiffré en code secret, mais un faux site pirate peut aussi afficher un cadenas.</div>
+      <div class="lex-row"><span class="lex-term">Cookies et historique :</span> l'historique liste les pages visitées sur le PC ; les cookies sont de petits fichiers texte qui mémorisent tes préférences ou maintiennent ta session ouverte. Les effacer nettoie le PC local, pas Internet.</div>
+      <div class="lex-row"><span class="lex-term">Ctrl + X et Ctrl + C :</span> Ctrl + X (Couper) suivi de Ctrl + V (Coller) déplace un fichier sans laisser de doublon derrière soi, alors que Ctrl + C (Copier) laisse une copie dans le dossier d'origine.</div>
+      <div class="lex-row"><span class="lex-term">Cyberdépendance :</span> perte de contrôle du temps d'écran qui finit par nuire au sommeil, aux devoirs, à l'humeur ou aux relations.</div>
+      <div class="lex-row"><span class="lex-term">Cyberharcèlement :</span> moqueries, insultes ou images humiliantes répétées en ligne. En Belgique : prévenir un adulte de confiance ou appeler le numéro d'urgence gratuit et anonyme <strong>103</strong> d'Écoute-Enfants.</div>
+      <div class="lex-row"><span class="lex-term">Cybermanipulation :</span> inconnu qui flatte, offre un cadeau ou fait du chantage pour obtenir des informations ou photos privées. La victime n'est jamais fautive. En Belgique : prévenir un adulte ou appeler le numéro d'urgence gratuit <strong>116 000</strong> de <strong>Child Focus</strong>, ouvert 24h/24.</div>
+      <div class="lex-row"><span class="lex-term">Extension de fichier :</span> suffixe situé après le <strong>dernier point</strong> du nom de fichier (.png, .svg, .pdf, .exe) qui indique sa vraie nature ; un fichier .exe est un programme exécutable pouvant contenir un virus.</div>
+      <div class="lex-row"><span class="lex-term">Hameçonnage / Phishing :</span> faux message ou faux site imitant un service connu avec urgence ou promesse pour voler tes codes. En Belgique : transférer le message suspect à <strong>suspect@safeonweb.be</strong>.</div>
+      <div class="lex-row"><span class="lex-term">Identité numérique et e-réputation :</span> l'identité numérique regroupe toutes les traces que tu laisses en ligne ; l'e-réputation est l'image et l'opinion que les autres se forgent de toi à partir de ces traces.</div>
+      <div class="lex-row"><span class="lex-term">Image matricielle (.png) et vectorielle (.svg) :</span> le .png est une grille de petits carrés (pixels) qui devient floue en escalier quand on zoome ; le .svg est recalculé mathématiquement et reste net à toute taille.</div>
+      <div class="lex-row"><span class="lex-term">Mémoire vive (RAM) et stockage (SSD) :</span> la RAM garde temporairement ce qui est en cours et se vide à l'extinction ; le disque SSD conserve durablement les fichiers et les cookies du navigateur.</div>
+      <div class="lex-row"><span class="lex-term">Nom de domaine et sous-domaine :</span> le vrai propriétaire d'une adresse Web se lit juste <strong>avant le premier /</strong> qui suit https:// ; dans https://minecraft.net.verif-compte.be/connexion, le vrai domaine est verif-compte.be et non minecraft.net.</div>
+      <div class="lex-row"><span class="lex-term">Signalétique PEGI et Surveillance parentale :</span> PEGI (3, 7, 12, 16, 18) indique l'âge minimum lié aux contenus sensibles du jeu, jamais sa difficulté. Le pictogramme Surveillance parentale avertit que le jeu contient des créations et échanges en ligne avec d'autres joueurs.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALE D'ENREGISTREMENT OBLIGATOIRE AVANT DE QUITTER ==================== -->
+<dialog id="mustSaveDialog" class="must-save-dialog" aria-labelledby="msDlgTitle">
+  <span class="ms-badge" id="msDlgBadge">Étape obligatoire</span>
+  <h3 id="msDlgTitle" style="margin:0 0 8px; font-size:19px; font-weight:800;">Enregistre ton rapport avant de quitter !</h3>
+  <p id="msDlgDesc" style="margin:0 0 10px; font-size:14.5px; color:var(--muted);">
+    Pour que ton travail soit comptabilisé, choisis ton sous-dossier personnel dans la fenêtre Windows qui va s'ouvrir :
+  </p>
+  <div class="ms-path-flow" id="msDlgPathFlow">
+    <span class="ms-folder-chip">Documents</span>
+    <span class="ms-arrow">&rarr;</span>
+    <span class="ms-folder-chip" id="msDlgStudentFolder">CT_Numerique-Nom_Prenom</span>
+    <span class="ms-arrow">&rarr;</span>
+    <span class="ms-folder-chip">02_Mission-Cybersecurite</span>
+  </div>
+  <div id="msDlgAlert" class="feedback-box err hidden" style="margin-top:10px;"></div>
+  <div class="btn-row" style="justify-content:space-between; align-items:center; margin-top:16px;">
+    <button type="button" class="btn btn-ghost" id="msDlgCancelBtn" onclick="closeMustSaveDialog()">Rester sur la page</button>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button type="button" class="btn btn-ghost hidden" id="msDlgNewStudentBtn" onclick="confirmNewStudentSwitch()">Nouvel élève : effacer l'ancienne partie</button>
+      <button type="button" class="btn btn-danger hidden" id="msDlgForceQuitBtn" onclick="confirmForceMidgameExit()">Quitter sans sauvegarder</button>
+      <button type="button" class="btn btn-ok" id="msDlgPrimaryBtn" onclick="handleMustSavePrimaryAction()">Choisir le dossier et enregistrer (.txt) &rarr;</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ==================== TOPBAR ==================== -->
+<header class="hud">
+  <div class="hud-left">
+    <a href="index.html" class="hud-btn" onclick="return handlePortalReturn(event);">&larr; Portail</a>
+    <div class="hud-brand">
+      <svg class="hud-shield" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="6" width="52" height="52" rx="14" fill="#0284C7"/>
+        <path d="M21 33 L29 41 L44 24" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="hud-title">Poste Contaminé <span>&middot; Unité Sécurité</span></div>
+    </div>
+  </div>
+  <div class="hud-stats">
+    <div class="metrics-strip" aria-live="polite">
+      <span id="hudAgent" class="hidden">En attente</span>
+      <span id="hudAgentSep" class="metrics-sep hidden">&middot;</span>
+      <span class="stat-xp" id="hudXp">0 XP</span>
+      <span class="metrics-sep">&middot;</span>
+      <span class="stat-combo" id="hudCombo">Combo &times;1</span>
+    </div>
+    <button type="button" class="hud-btn hud-btn-lex" id="btnLexique" onclick="toggleLexique(true)">Lexique du cours</button>
+    <button type="button" class="hud-btn hidden" id="btnSaveHdr" onclick="downloadSaveJson()">Sauvegarder (.json)</button>
+    <button type="button" class="hud-btn hud-btn-danger hidden" id="btnResetHdr" onclick="resetSession()">Quitter</button>
+    <details class="settings-menu" id="posteSettingsMenu">
+      <summary class="hud-btn settings-trigger">Réglages</summary>
+      <div class="settings-popover">
+        <button type="button" class="settings-item" id="btnDys" aria-pressed="false" onclick="toggleDys()">Confort DYS : Désactivé</button>
+        <button type="button" class="settings-item" id="btnSound" onclick="toggleSound()">Son : Activé</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main>
+  <!-- Rail de navigation compact (affiché dès le lancement) -->
+  <div class="mission-rail hidden" id="missionRail">
+    <div class="rail-top">
+      <nav class="level-steps" aria-label="Niveaux de la mission">
+        <button type="button" class="lvl-pill active" id="pillL1" onclick="jumpToLevel(1)">1. Identité &amp; Code</button>
+        <button type="button" class="lvl-pill" id="pillL2" onclick="jumpToLevel(2)">2. Radar Web</button>
+        <button type="button" class="lvl-pill" id="pillL3" onclick="jumpToLevel(3)">3. Poste Partagé</button>
+        <button type="button" class="lvl-pill" id="pillL4" onclick="jumpToLevel(4)">4. Urgences</button>
+        <button type="button" class="lvl-pill" id="pillBilan" onclick="showBilanView()" disabled>Bilan</button>
+      </nav>
+      <div class="badges-mini" aria-label="Badges">
+        <span class="badge-dot" id="bdgPriv">&#x2605; Vie Privée</span>
+        <span class="badge-dot" id="bdgPw">&#x2605; Forteresse</span>
+        <span class="badge-dot" id="bdgRadar">&#x2605; Radar</span>
+        <span class="badge-dot" id="bdgDesk">&#x2605; Poste Propre</span>
+        <span class="badge-dot" id="bdgUrg">&#x2605; 103 / 116 000</span>
+      </div>
+    </div>
+    <div class="rail-track"><div class="rail-fill" id="railFill"></div></div>
+  </div>
+
+  <!-- ==================== ÉCRAN 0 : BRIEFING ÉPURÉ (ZÉRO SURCHARGE) ==================== -->
+  <section id="viewBriefing" class="focus-panel">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:16px;">
+      <div style="flex:1; min-width:250px;">
+        <span class="step-kicker" style="margin-bottom:8px;">Enquête Cybersécurité &middot; 1 défi à la fois</span>
+        <h1 style="margin:0 0 6px; font-size:23px; font-weight:800; letter-spacing:-0.015em;">Sécurise l'ordinateur laissé ouvert par Sam</h1>
+        <p style="margin:0; color:var(--muted);">Sam a quitté la salle informatique sans sécuriser son poste. Résous les <strong>23 étapes courtes une par une</strong> : lis d'abord tranquillement la situation et la question, puis clique sur le bouton (ou appuie sur <strong>Entrée</strong>) pour afficher les 4 réponses. Une jauge <strong>Bonus XP (75 s, 100 s en mode DYS)</strong> récompense ta concentration, mais <strong>ne bloque jamais la question à 0 s</strong> : prends toujours le temps de tout lire.</p>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-bottom:16px;">
+      <div style="background:var(--bg-1); border-radius:9px; padding:10px 12px;">
+        <div style="font-size:11.5px; font-weight:800; color:var(--accent);">1. IDENTITÉ &amp; CODE</div>
+        <div style="font-size:13px; color:var(--muted);">Vie privée, .png/.svg, loi 13 ans, PEGI &amp; Forge</div>
+      </div>
+      <div style="background:var(--bg-1); border-radius:9px; padding:10px 12px;">
+        <div style="font-size:11.5px; font-weight:800; color:var(--accent);">2. RADAR WEB</div>
+        <div style="font-size:13px; color:var(--muted);">Sous-domaines, HTTP/HTTPS, .exe &amp; fuites</div>
+      </div>
+      <div style="background:var(--bg-1); border-radius:9px; padding:10px 12px;">
+        <div style="font-size:11.5px; font-weight:800; color:var(--accent);">3. POSTE PARTAGÉ</div>
+        <div style="font-size:13px; color:var(--muted);">Session, cookies, 02_Mission &amp; Ctrl+X</div>
+      </div>
+      <div style="background:var(--bg-1); border-radius:9px; padding:10px 12px;">
+        <div style="font-size:11.5px; font-weight:800; color:var(--accent);">4. URGENCES</div>
+        <div style="font-size:13px; color:var(--muted);">Réflexes belges 103, 116 000 &amp; débriefing</div>
+      </div>
+    </div>
+
+    <div id="manualBriefBox" class="hidden" style="background:var(--bg-1); border:1px solid rgba(2, 132, 199, 0.22); border-radius:12px; padding:16px 18px; margin-bottom:14px;">
+      <div style="font-weight:800; font-size:16px; margin-bottom:8px;">Tes informations</div>
+      <div class="form-row-3">
+        <div>
+          <label class="fld" for="inpPrenom">Prénom</label>
+          <input type="text" id="inpPrenom" placeholder="Ex. Lucas" autocomplete="off">
+        </div>
+        <div>
+          <label class="fld" for="inpNom">Nom</label>
+          <input type="text" id="inpNom" placeholder="Ex. Dupont" autocomplete="off">
+        </div>
+        <div>
+          <label class="fld" for="inpClasse">Classe</label>
+          <select id="inpClasse">
+            <option value="">Classe...</option>
+            <option>1A</option><option>1B</option><option>1C</option>
+            <option>1D</option><option>1E</option><option>1F</option>
+            <option>1G</option><option>1H</option><option>1I</option>
+            <option>2B</option><option>2C</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="errStart" class="feedback-box err hidden"></div>
+    <div class="btn-row" style="justify-content:space-between; align-items:center; margin-top:4px;">
+      <button type="button" class="btn btn-primary" onclick="startSession()">Démarrer le Défi 1 &rarr;</button>
+      <div>
+        <input type="file" id="fileImport" accept=".json" class="hidden" onchange="importSaveJson(event)">
+        <button type="button" class="btn btn-ghost" style="font-size:13px; padding:8px 13px;" onclick="document.getElementById('fileImport').click()">Reprendre une sauvegarde (.json)</button>
+      </div>
+    </div>
+    <div id="msgImport" class="hidden"></div>
+  </section>
+
+  <!-- ==================== ÉCRAN FOCUS : 1 SEUL DÉFI QCM À LA FOIS ==================== -->
+  <section id="viewChallenge" class="focus-panel hidden">
+    <div class="challenge-bar">
+      <span class="step-kicker" id="chKicker">NIVEAU 1 &middot; DÉFI 1 / 6</span>
+      <div class="timer-widget reading" id="timerWidget">
+        <div class="timer-bar-mini"><div class="timer-bar-fill" id="timerFill"></div></div>
+        <span class="timer-label" id="timerText">En lecture</span>
+      </div>
+    </div>
+
+    <!-- 1. Mise en situation clairement identifiée -->
+    <div class="evidence-box">
+      <div class="sit-label">1. Mise en situation &mdash; Lis d'abord ce qui vient de se passer</div>
+      <div id="chEvidence"></div>
+    </div>
+
+    <!-- 2. L'Énoncé clairement isolé -->
+    <div class="question-spotlight">
+      <div class="q-label">2. Question &mdash; Lis bien l'énoncé avant d'afficher les réponses</div>
+      <p class="q-prompt" id="chPrompt"></p>
+    </div>
+
+    <!-- 3. Sas de lecture sans minuteur (déclenché par clic ou Entrée) puis 4 choix -->
+    <div class="reading-gate-banner" id="readingBanner">
+      <span>Tu as bien lu la situation et la question ci-dessus ?</span>
+      <button type="button" class="btn btn-primary" id="btnRevealChoices" onclick="revealChoices()">Afficher les 4 réponses (Entrée) &rarr;</button>
+    </div>
+
+    <div class="choices-wrap hidden" id="chChoices"></div>
+
+    <!-- 4. Explication pédagogique ciblée sur le terme choisi -->
+    <div id="chFeedback" class="hidden"></div>
+
+    <div class="btn-row" style="justify-content:space-between; align-items:center;">
+      <button type="button" class="btn btn-ghost" style="font-size:13px; padding:7px 12px;" onclick="toggleLexique(true)">Un mot inconnu ? Ouvrir le Lexique</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-primary hidden" id="btnValidateChoice" onclick="confirmSelectedChoice()" disabled>Sélectionne une réponse</button>
+        <button type="button" class="btn btn-primary hidden" id="btnNextStep" onclick="goNextStep()">Défi suivant &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN SPÉCIAL NIVEAU 1 (8/8) : FORGE DU MOT DE PASSE ==================== -->
+  <section id="viewForge" class="focus-panel hidden">
+    <div class="challenge-bar">
+      <span class="step-kicker">NIVEAU 1 &middot; ÉTAPE 8 / 8 &mdash; ATELIER PRATIQUE</span>
+      <span style="font-size:13px; font-weight:700; color:var(--muted);">Sans limite de temps &middot; Création au clavier</span>
+    </div>
+
+    <div class="evidence-box" style="margin-bottom:14px;">
+      <div class="sit-label">1. Mise en situation &mdash; Ce qui vient de se passer</div>
+      <p class="sit-story" style="margin-bottom:0;">Sous le clavier de l'ordinateur de la classe, Sam avait collé un post-it jaune avec son vrai mot de passe : <strong>Sam2014</strong> (son prénom suivi de son année de naissance, soit seulement 8 caractères). Un robot pirate automatique peut deviner un code aussi court et personnel en moins d'une seconde !</p>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:12px;">
+      <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
+        <path id="forgeShieldPath" d="M32 4 L56 14 V32 C56 47 45 56 32 61 C19 56 8 47 8 32 V14 Z" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <path id="forgeShieldMark" d="M23 23 L41 41 M41 23 L23 41" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+      <div style="flex:1; min-width:230px;">
+        <h2 style="margin:0 0 4px; font-size:19px; font-weight:800;">2. Ton défi : La Forge du Mot de Passe</h2>
+        <p style="margin:0; color:var(--muted); font-size:14.5px;">Invente ci-dessous un <strong>mot de passe fictif</strong> capable de résister plus de 100 ans aux robots pirates en validant les 6 critères. <strong>N'écris jamais ton vrai mot de passe personnel.</strong></p>
+      </div>
+    </div>
+
+    <input type="text" id="inpPw" placeholder="Invente ici un mot de passe fictif d'au moins 12 caractères..." oninput="updateForge()" autocomplete="off">
+    <div class="bot-console" id="botConsole">&gt; BOT-CRACKER v4 (10 milliards d'essais/s) : En attente d'un mot de passe à tester...</div>
+    <div class="crack-track"><div class="crack-bar" id="crackBar"></div></div>
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-weight:700; font-size:14px;">
+      <span id="crackTime">Temps de piratage estimé : instantané</span>
+      <span id="crackStatus" style="color:var(--err);">Vulnérable</span>
+    </div>
+
+    <div class="pw-grid">
+      <div class="pw-item" id="fLen">Au moins 12 caractères (recommandation belge)</div>
+      <div class="pw-item" id="fUp">Au moins une lettre MAJUSCULE</div>
+      <div class="pw-item" id="fLow">Au moins une lettre minuscule</div>
+      <div class="pw-item" id="fNum">Au moins un chiffre</div>
+      <div class="pw-item" id="fSym">Au moins un symbole spécial (!, #, _, @...)</div>
+      <div class="pw-item" id="fNoP">Aucune donnée de Sam ni suite simple</div>
+    </div>
+
+    <div id="forgeCourseRef" class="hidden"></div>
+
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" id="btnAfterForge" onclick="goNextAfterForge()">Passer au Niveau 2 : Radar Web &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN SPÉCIAL NIVEAU 4 (4/4) : DÉBRIEFING ÉCRIT ==================== -->
+  <section id="viewDebrief" class="focus-panel hidden">
+    <div class="challenge-bar">
+      <span class="step-kicker">NIVEAU 4 &middot; ÉTAPE FINALE &mdash; JUSTIFICATION PERSONNELLE</span>
+      <span style="font-size:13px; font-weight:700; color:var(--muted);">Sans limite de temps &middot; Tes propres mots</span>
+    </div>
+
+    <div class="evidence-box">
+      <div class="sit-label">1. Mise en situation &mdash; Lis d'abord ce qui vient de se passer</div>
+      <p class="sit-story" style="margin-bottom:0;">Pendant la récréation, un élève de 1re te montre sur son téléphone un site inconnu qui promet d'offrir des pièces gratuites pour un jeu vidéo si on y tape son mot de passe. Comme tu lui conseilles de se méfier, il te répond tout de suite : « Mais regarde en haut de l'écran, il y a le <strong>petit cadenas fermé</strong> et <strong>https://</strong> au début de l'adresse ! Ça prouve à 100 % que ce site est officiel et sans aucun danger ! »</p>
+    </div>
+
+    <div class="question-spotlight">
+      <div class="q-label">2. Question &mdash; Réponds avec tes propres mots</div>
+      <p class="q-prompt">Pourquoi la présence d'un cadenas fermé et de « https:// » devant une adresse Web ne suffit-elle PAS à prouver qu'un site est honnête ?</p>
+    </div>
+    <p style="margin:0 0 8px; font-size:14px; color:var(--muted);">Explique en 1 ou 2 phrases complètes ce que fait réellement HTTPS et ce qu'il faut toujours vérifier dans l'adresse :</p>
+    <textarea id="txtJustif" rows="3" placeholder="Rédige ta réponse ici avec tes propres mots..."></textarea>
+    <div id="fbJustif" class="hidden"></div>
+
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-ok" onclick="finishMission()">Valider et découvrir mon Bilan &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN BILAN FINAL & EXPORT ==================== -->
+  <section id="viewBilan" class="focus-panel hidden">
+    <h2 style="margin:0 0 14px; font-size:20px; font-weight:800;">Bilan de la Mission Poste Contaminé — Unité Sécurité</h2>
+    <div class="rank-hero">
+      <div>
+        <div style="font-size:12px; color:var(--muted); font-weight:800; letter-spacing:0.04em;">ÉLÈVE</div>
+        <div style="font-size:22px; font-weight:800;" id="bilanIdentity">—</div>
+        <div style="font-size:14px; margin-top:3px;" id="bilanXpLine">—</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px; color:var(--muted); font-weight:800; letter-spacing:0.04em;">RANG OBTENU</div>
+        <div class="rank-badge" id="bilanRank">—</div>
+        <div style="font-size:13.5px; font-weight:700; color:var(--muted);" id="bilanDegre">—</div>
+      </div>
+    </div>
+
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th>Attendus évalués — Unité Sécurité</th>
+          <th>Score</th>
+          <th>Repère de maîtrise</th>
+        </tr>
+      </thead>
+      <tbody id="bilanTable"></tbody>
+    </table>
+
+    <div id="bilanCourseReview"></div>
+
+    <div class="mandatory-save-card" id="bilanMandatoryCard">
+      <span class="ms-badge" id="bilanSaveBadge">Étape obligatoire avant de quitter</span>
+      <h3 class="ms-title" id="bilanSaveTitle">Enregistre maintenant ton rapport (.txt) dans ton dossier</h3>
+      <div style="font-size:14.2px; color:var(--text);" id="bilanSaveDesc">
+        Clique sur le bouton vert ci-dessous : une fenêtre Windows va s'ouvrir dans <strong>Documents</strong>. Double-clique sur tes dossiers pour enregistrer ton fichier exactement ici :
+      </div>
+      <div class="ms-path-flow" id="bilanPathFlow">
+        <span class="ms-folder-chip">Documents</span>
+        <span class="ms-arrow">&rarr;</span>
+        <span class="ms-folder-chip" id="bilanStudentFolderChip">CT_Numerique-Nom_Prenom</span>
+        <span class="ms-arrow">&rarr;</span>
+        <span class="ms-folder-chip">02_Mission-Cybersecurite</span>
+      </div>
+      <div class="btn-row" style="margin-top:10px; align-items:center;">
+        <button type="button" class="btn btn-ok" id="btnSaveReportBilan" style="font-size:15.5px; padding:12px 20px;" onclick="downloadReportTxt()">Choisir le dossier et enregistrer mon rapport (.txt)</button>
+        <button type="button" class="btn btn-ghost" onclick="downloadSaveJson()">Enregistrer aussi une sauvegarde (.json)</button>
+      </div>
+      <div id="bilanSaveSubnote" style="font-size:12.8px; color:var(--muted); margin-top:8px;">
+        Tant que ton rapport (.txt) n'est pas enregistré sur l'ordinateur, la sortie est verrouillée pour éviter toute perte de ton travail.
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-danger" id="btnQuitBilan" onclick="resetSession()" disabled>Enregistre d'abord ton rapport (.txt) pour quitter</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===================== AUDIO LÉGER WEB AUDIO API ===================== */
+let audioCtx = null;
+let soundEnabled = true;
+
+function playSfx(type, comboLevel) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    if (type === "click" || type === "tick") {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(type === "tick" ? 680 : 520, now);
+      g.gain.setValueAtTime(type === "tick" ? 0.025 : 0.045, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + 0.055);
+    } else if (type === "ok") {
+      const pitch = 520 + Math.min(4, comboLevel || 1) * 65;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(pitch, now); o.frequency.setValueAtTime(pitch * 1.4, now + 0.075);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + 0.23);
+    } else if (type === "err") {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(210, now); o.frequency.setValueAtTime(150, now + 0.1);
+      g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + 0.23);
+    } else if (type === "win") {
+      [523, 659, 784, 1046].forEach((f, idx) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(f, now + idx * 0.08);
+        g.gain.setValueAtTime(0.08, now + idx * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.25);
+      });
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("btnSound").textContent = "Son : " + (soundEnabled ? "Activé" : "Coupé");
+}
+
+function applyDysState(on) {
+  const wasOn = document.body.classList.contains("dys-mode");
+  document.body.classList.toggle("dys-mode", on);
+  const btn = document.getElementById("btnDys");
+  if (btn) {
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.classList.toggle("active", on);
+    btn.textContent = on ? "Confort DYS : Activé" : "Confort DYS : Désactivé";
+  }
+  if (typeof phase !== "undefined" && phase === "deciding" && on && !wasOn) {
+    phaseTotalMs = 100 * 1000;
+    if (phaseRemainingMs > 0) {
+      phaseRemainingMs = Math.min(phaseTotalMs, phaseRemainingMs + 25 * 1000);
+      updateTimerUi();
+    }
+  }
+}
+
+function toggleDys() {
+  const on = !document.body.classList.contains("dys-mode");
+  applyDysState(on);
+  try { sessionStorage.setItem("arw_dys", on ? "1" : "0"); } catch (e) {}
+}
+
+document.addEventListener("click", (e) => {
+  const m = document.getElementById("posteSettingsMenu");
+  if (m && m.open && !m.contains(e.target)) m.open = false;
+});
+
+/* ===================== BANQUE DES 23 ÉTAPES CIBLÉES (1 À 2 POINTS MAX, 4 CHOIX SYMÉTRIQUES) ===================== */
+const BASE_STEPS = [
+  /* ==================== NIVEAU 1 : IDENTITÉ, AVATAR, .PNG/.SVG, LOI 13 ANS, PEGI & FORGE (7 QCM + FORGE) ==================== */
+  {
+    id: "n1_1", level: 1, stepLabel: "Niveau 1 · Défi 1 / 8", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">La sonnerie vient de retentir et Sam (12 ans) a quitté la salle informatique sans fermer sa session. En t'asseyant devant l'ordinateur, tu vois son compte de réseau social grand ouvert. Son profil est réglé en mode <strong>Public</strong> : n'importe quel inconnu sur Internet peut consulter sa page sans même être ami avec lui.</p>
+      <div class="sit-caption">Ce qui est affiché sur le profil public de Sam :</div>
+      <div class="sit-mini-card">
+        <div class="sim-profile">
+          <div class="sim-avatar">SD</div>
+          <div>
+            <div style="font-weight:800; font-size:15.5px;">Sam_Waremme_2014 &middot; <span style="color:var(--warn);">Profil PUBLIC (ouvert à tout Internet)</span></div>
+            <div style="font-size:14px; color:var(--text); margin-top:3px;"><strong>Texte de présentation (Bio) :</strong> « Sam, 12 ans, élève en 1re à l'Athénée de Waremme — J'attends mon bus tous les jours à 15h45 devant la gare ! »</div>
+            <div style="font-size:13.5px; color:var(--muted); margin-top:4px;"><strong>Photo de profil :</strong> Vraie photo du visage de Sam devant l'entrée de l'école</div>
+          </div>
+        </div>
+      </div>`,
+    prompt: "Quelle modification protège réellement Sam face à des inconnus qui consulteraient ce profil ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Passer son compte en mode Privé pour ses vrais amis et retirer de sa bio le nom de son école ainsi que son horaire de bus.",
+        fb: "Exact ! Ton identité numérique regroupe toutes les traces que tu laisses en ligne : un compte Privé sans horaire ni lieu précis empêche un inconnu de te localiser."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Garder son compte en mode Public mais enlever uniquement son prénom du pseudo, car sans nom de famille personne ne peut le reconnaître.",
+        fb: "Piège du recoupement : même sans nom de famille, combiner l'année 2014, le nom de l'école, l'horaire de 15h45 à la gare et la photo du visage permet d'identifier un élève tout de suite."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Laisser son compte et sa bio tels quels, mais vérifier que l'adresse Web commence par https:// pour cacher sa page aux personnes extérieures.",
+        fb: "Confusion sur HTTPS : le cadenas chiffre uniquement le trajet entre l'ordinateur et le serveur ; tant que le profil est en mode Public, le serveur l'affiche au monde entier !"
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Effacer l'historique et les cookies du navigateur sur l'ordinateur de la classe tout en conservant cette bio sur son réseau social.",
+        fb: "Confusion entre traces locales et Web : vider le navigateur nettoie seulement l'ordinateur de la classe, alors que sa bio publique reste visible sur Internet depuis n'importe quel téléphone."
+      }
+    ]
+  },
+  {
+    id: "n1_2a", level: 1, stepLabel: "Niveau 1 · Défi 2 / 8", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">Pour remplacer la photo de son vrai visage prise devant l'école, Sam vient de dessiner un petit personnage illustré (un <strong>avatar</strong>). Un camarade lui dit pourtant que cela ne sert à rien et qu'une vraie photo de son visage ne présente aucun risque sur un profil de jeu.</p>
+      <div class="sit-caption">Comparaison des deux images de profil sur le compte de Sam :</div>
+      <div class="sit-cards-2">
+        <div class="sit-mini-card">
+          <strong>Ancienne image :</strong> Photo réelle du visage de Sam en gros plan devant la grille de l'école.
+        </div>
+        <div class="sit-mini-card">
+          <strong>Nouvelle image :</strong> Avatar illustré dessiné par Sam sans aucun détail personnel.
+        </div>
+      </div>`,
+    prompt: "Quel est le véritable intérêt de sécurité de cet avatar dessiné par rapport à la photo de son vrai visage ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Il empêche un inconnu d'enregistrer son vrai visage pour créer un faux compte à son nom ou réaliser un montage photo humiliant.",
+        fb: "Bravo ! Sur un réseau ou un jeu, ta photo de profil est souvent visible par tous : un avatar protège ton visage contre l'usurpation d'identité et les détournements."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Il désactive automatiquement la localisation GPS intégrée aux prochaines photos que Sam publiera depuis son téléphone portable.",
+        fb: "Attention : changer sa photo de profil par un avatar ne modifie aucun réglage GPS de ton téléphone. La localisation doit être coupée dans les paramètres de l'appareil."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Il supprime automatiquement d'Internet et des moteurs de recherche toutes les anciennes photos que Sam avait publiées auparavant.",
+        fb: "Attention à l'e-réputation : remplacer ta photo aujourd'hui protège l'avenir, mais n'efface pas automatiquement les anciennes traces déjà copiées ou partagées ailleurs."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Il bascule automatiquement le profil en mode Privé et bloque tous les messages privés envoyés par des joueurs qu'il ne connaît pas.",
+        fb: "Faux : choisir un avatar ne change pas les réglages de confidentialité du compte. Il faut quand même régler soi-même son profil et sa messagerie en mode Privé."
+      }
+    ]
+  },
+  {
+    id: "n1_2b", level: 1, stepLabel: "Niveau 1 · Défi 3 / 8", crit: "c1",
+    evidenceHtml: () => `
+      <p class="sit-story">Sam a terminé le dessin de son avatar sur l'ordinateur. Le professeur lui demande maintenant d'enregistrer son fichier pour pouvoir <strong>l'agrandir quatre fois plus grand (à 400 %) et l'imprimer sur une grande affiche</strong> au mur de la classe sans que les traits deviennent flous.</p>
+      <div class="sit-caption">Les deux formats d'enregistrement proposés par le logiciel de dessin :</div>
+      <div class="sit-cards-2">
+        <div class="sit-mini-card">
+          <strong>Fichier 1 :</strong> <code>avatar_sam.png</code><br>
+          <span style="color:var(--muted);">Enregistrement au format <strong>.png</strong></span>
+        </div>
+        <div class="sit-mini-card">
+          <strong>Fichier 2 :</strong> <code>avatar_sam.svg</code><br>
+          <span style="color:var(--muted);">Enregistrement au format <strong>.svg</strong></span>
+        </div>
+      </div>`,
+    prompt: "Quel fichier Sam doit-il choisir pour que son avatar reste parfaitement net même agrandi à 400 % sur l'affiche, et pourquoi ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Le fichier avatar_sam.svg, car c'est une image vectorielle qui recalcule mathématiquement les formes sans jamais devenir floue au zoom.",
+        fb: "Exact ! Une image vectorielle (.svg) est décrite par des formules géométriques : qu'elle fasse 2 cm ou 2 mètres sur une affiche, ses contours restent toujours nets."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Le fichier avatar_sam.png, car c'est une image vectorielle qui recalcule mathématiquement les formes sans jamais devenir floue au zoom.",
+        fb: "Inversion des deux formats : la définition du vectoriel est bonne, mais c'est le format .svg qui est vectoriel ! Le format .png est une image matricielle composée de pixels."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Le fichier avatar_sam.png, car sa grille fixe de pixels se multiplie toute seule pour rester parfaitement nette quand on l'agrandit.",
+        fb: "Piège sur les pixels : dans une image matricielle (.png), le nombre de pixels est fixe. Quand on zoome à 400 %, chaque petit carré grossit et crée un effet d'escalier flou."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Le fichier avatar_sam.svg, car il enregistre une grille fixe contenant dix fois plus de pixels serrés qu'une image matricielle normale.",
+        fb: "Tu as choisi le bon fichier (.svg), mais pour une mauvaise raison : une image vectorielle (.svg) ne repose pas sur une grille de pixels fixes, mais sur des tracés géométriques recalculés."
+      }
+    ]
+  },
+  {
+    id: "n1_3", level: 1, stepLabel: "Niveau 1 · Défi 4 / 8", crit: "c1",
+    evidenceHtml: () => `
+      <p class="sit-story">Sam a <strong>12 ans</strong>. Ce soir, dans sa chambre, il décide de s'inscrire <strong>tout seul</strong> sur un nouveau réseau social sans rien demander à ses parents. Dès que son compte est prêt, il veut publier une photo prise pendant la récréation sur laquelle on reconnaît très bien le visage de son ami <strong>Mehdi</strong>, à qui il n'a rien demandé.</p>
+      <div class="sit-caption">Ce que Sam s'apprête à valider sur son téléphone :</div>
+      <div class="sit-mini-card">
+        <strong>1. Ouverture du compte :</strong> Sam a 12 ans en Belgique &middot; Accord des parents : <strong>Non demandé</strong><br>
+        <strong>2. Première publication :</strong> Photo du visage de Mehdi dans la cour &middot; Accord de Mehdi : <strong>Non demandé</strong>
+      </div>`,
+    prompt: "D'après la loi belge vue au cours, quelles autorisations Sam doit-il obtenir avant de faire ces deux actions ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Il doit obtenir l'accord de ses parents pour créer le compte avant 13 ans en Belgique, et l'accord de Mehdi avant de publier sa photo.",
+        fb: "Exact ! En Belgique, la majorité numérique est fixée à 13 ans pour s'inscrire seul, et le droit à l'image interdit de publier le visage d'un camarade sans son accord."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Il peut créer le compte sans ses parents dès 12 ans en Belgique, mais il doit obligatoirement demander l'accord de Mehdi pour sa photo.",
+        fb: "Attention à l'âge légal en Belgique : le seuil est fixé à 13 ans accomplis (pas à 12 ans ni à l'entrée en 1re secondaire). À 12 ans, l'accord parental reste obligatoire."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Il doit obtenir l'accord de ses parents pour créer le compte avant 13 ans, mais il peut publier la photo de Mehdi sans lui demander en mode Privé.",
+        fb: "Faux pour la photo : même sur un compte réglé en mode Privé ou dans un petit groupe, diffuser le visage reconnaissable d'un ami sans sa permission viole son droit à l'image."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Il peut créer le compte sans ses parents dès son entrée en secondaire, et publier librement la photo de Mehdi puisqu'elle a été prise à l'école.",
+        fb: "Double erreur : à 12 ans il faut l'accord des parents en Belgique (seuil de 13 ans), et une photo prise dans la cour de l'école reste protégée par le droit à l'image de Mehdi."
+      }
+    ]
+  },
+  {
+    id: "n1_4", level: 1, stepLabel: "Niveau 1 · Défi 5 / 8", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">Sam vient d'installer une petite application gratuite de filtres photo sur son téléphone. Pressé de l'essayer, il a appuyé sur <strong>« Tout autoriser »</strong> à chaque fenêtre sans lire. En ouvrant les paramètres du téléphone, tu découvres les quatre réglages ci-dessous.</p>
+      <div class="sit-caption">Les 4 réglages actuellement actifs sur le téléphone de Sam :</div>
+      <div class="sit-settings-list">
+        <div class="sit-setting-row"><strong>Réglage 1 &mdash; Langue des menus :</strong> Français (Belgique)</div>
+        <div class="sit-setting-row"><strong>Réglage 2 &mdash; Position GPS des photos :</strong> Activée (enregistre l'endroit exact où chaque photo est prise)</div>
+        <div class="sit-setting-row"><strong>Réglage 3 &mdash; Couleur d'affichage :</strong> Mode sombre (fond foncé sur les menus)</div>
+        <div class="sit-setting-row"><strong>Réglage 4 &mdash; Microphone et Galerie :</strong> Accès autorisé en permanence, même quand l'application est fermée</div>
+      </div>`,
+    prompt: "Parmi ces quatre réglages, lesquels menacent vraiment la vie privée de Sam et doivent être coupés ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Couper la position GPS des photos et l'accès permanent au micro/galerie, tout en gardant la langue et le mode sombre qui sont sans danger.",
+        fb: "Très bon tri ! La position GPS révèle l'adresse où tu vis et une appli photo n'a aucun besoin d'écouter le micro en permanence, tandis que langue et mode sombre ne sont que du confort."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Couper uniquement la position GPS des photos, tout en gardant la langue, le mode sombre et le micro/galerie permanent tant qu'il ne parle pas.",
+        fb: "Attention : laisser un accès permanent au micro et à toute ta galerie même quand l'application est fermée expose ta vie privée. On limite toujours les permissions au strict nécessaire."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Couper uniquement l'accès permanent au micro/galerie, tout en gardant la langue, le mode sombre et le GPS photo tant qu'il n'écrit pas sa rue.",
+        fb: "Piège méconnu : quand le GPS photo est actif, les coordonnées exactes de ta maison ou de l'école sont cachées dans le fichier image, même si tu n'écris aucune adresse en légende !"
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Garder la langue, le mode sombre, la position GPS des photos et le micro/galerie, car une application officielle gratuite est déjà sécurisée.",
+        fb: "Idée reçue fréquente : beaucoup d'applications gratuites officielles se financent justement en collectant un maximum de données (GPS, habitudes) si tu cliques sur « Tout autoriser »."
+      }
+    ]
+  },
+  {
+    id: "n1_5a", level: 1, stepLabel: "Niveau 1 · Défi 6 / 8", crit: "c1",
+    evidenceHtml: () => `
+      <p class="sit-story">Le petit frère de Sam veut télécharger le jeu <strong>Échecs Club</strong> sur la tablette familiale (à laquelle la carte bancaire des parents est reliée). Sur la fiche du jeu, ses parents voient deux logos officiels côte à côte : <strong>PEGI 3</strong> et <strong>Achats intégrés</strong>.</p>
+      <div class="sit-caption">La fiche du jeu affichée sur la tablette de la maison :</div>
+      <div class="sit-mini-card">
+        <strong>Jeu : Échecs Club</strong> &mdash; Jeu de plateau classique<br>
+        Logos officiels affichés : <strong>1. PEGI 3</strong> &nbsp;&bull;&nbsp; <strong>2. Achats intégrés</strong> <span style="color:var(--muted);">(carte bancaire des parents liée au compte)</span>
+      </div>`,
+    prompt: "Que signifient exactement ces deux logos affichés sur la fiche de ce jeu d'échecs ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "PEGI 3 indique l'absence de scène choquante sans juger la difficulté du jeu, et Achats intégrés avertit d'options payables avec du vrai argent.",
+        fb: "Parfait ! Les échecs sont complexes mais sans violence, d'où le PEGI 3 (PEGI n'évalue jamais la difficulté), et Achats intégrés prévient qu'on peut dépenser de l'argent réel dans le jeu."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "PEGI 3 indique l'absence de scène choquante sans juger la difficulté du jeu, et Achats intégrés désigne des bonus gratuits gagnés en jouant.",
+        fb: "Bien vu pour PEGI 3, mais attention au second logo : « Achats intégrés » signifie toujours que des achats en argent réel (via la carte bancaire) sont proposés à l'intérieur du jeu !"
+      },
+      {
+        k: "b2", ok: false,
+        txt: "PEGI 3 garantit que les règles du jeu sont assez simples dès l'âge de 3 ans, et Achats intégrés avertit d'options payables avec du vrai argent.",
+        fb: "Bien vu pour les achats en argent réel, mais attention à PEGI 3 : un enfant de 3 ans ne sait pas jouer aux échecs ! PEGI indique seulement qu'aucune image ne heurtera un jeune enfant."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "PEGI 3 garantit que les règles du jeu sont assez simples dès l'âge de 3 ans, et Achats intégrés désigne des bonus gratuits gagnés en jouant.",
+        fb: "Double confusion fréquente : PEGI mesure uniquement la sensibilité des contenus (jamais la facilité des règles), et Achats intégrés engage du vrai argent, pas des points gratuits."
+      }
+    ]
+  },
+  {
+    id: "n1_5b", level: 1, stepLabel: "Niveau 1 · Défi 7 / 8", crit: "c1",
+    evidenceHtml: () => `
+      <p class="sit-story">Juste après, le petit frère de Sam demande d'installer <strong>Roblox</strong> sur la même tablette. Ses parents remarquent que la fiche n'affiche pas un chiffre d'âge habituel (comme PEGI 7 ou PEGI 12), mais un point d'exclamation accompagné de la mention <strong>Surveillance parentale</strong>.</p>
+      <div class="sit-caption">La fiche de Roblox affichée sur la tablette :</div>
+      <div class="sit-mini-card">
+        <strong>Plateforme : Roblox</strong> &mdash; Des milliers de mini-jeux créés par les joueurs du monde entier<br>
+        Logo officiel affiché : <strong>Surveillance parentale (!)</strong>
+      </div>`,
+    prompt: "Pourquoi Roblox affiche-t-il ce logo « Surveillance parentale » à la place d'un âge PEGI fixe ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Parce que les contenus changent selon les mondes créés par les joueurs et incluent un chat en direct où des inconnus peuvent parler à l'enfant.",
+        fb: "Exact ! Comme des millions d'utilisateurs créent leurs propres mondes et discutent en direct, un seul âge fixe est impossible : les parents doivent régler le contrôle parental et le chat."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Parce que tous les salons de discussion y sont vérifiés d'avance par des adultes afin de garantir une absence totale de risque pour l'enfant.",
+        fb: "C'est tout l'inverse : ce pictogramme avertit justement les parents que les échanges en ligne et les créations d'internautes ne peuvent pas tous être garantis sans risque à l'avance."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Parce que l'application verrouille automatiquement la tablette au bout de trente minutes tant qu'un parent n'entre pas son mot de passe.",
+        fb: "Attention : le logo Surveillance parentale est un avertissement d'information sur la fiche du jeu ; il n'active pas tout seul une limite de temps si les parents ne la paramètrent pas."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Parce que ce logo remplace le classement PEGI 18 en Belgique et interdit légalement toute inscription aux jeunes de moins de dix-huit ans.",
+        fb: "Non : Roblox n'est pas interdit aux mineurs, mais ce logo signale que l'accompagnement d'un parent est indispensable pour filtrer les mondes accessibles et les messages d'inconnus."
+      }
+    ]
+  },
+  {
+    id: "n1_forge", level: 1, type: "forge"
+  },
+
+  /* ==================== NIVEAU 2 : RADAR WEB (5 QCM SÉQUENTIELS) ==================== */
+  {
+    id: "n2_1", level: 2, stepLabel: "Niveau 2 · Scan 1 / 5", crit: "c3",
+    evidenceHtml: () => `
+      <p class="sit-story">Sam a reçu un e-mail alarmant affirmant que son compte <strong>Minecraft</strong> allait être supprimé s'il ne confirmait pas tout de suite ses identifiants. Il a cliqué sur le lien : la page ouverte à l'écran est très soignée, ne contient <strong>aucune faute d'orthographe</strong> et affiche bien un <strong>cadenas fermé</strong> avec <code>https://</code> au début de l'adresse.</p>
+      <div class="sit-caption">La page Web restée ouverte dans le navigateur de Sam :</div>
+      <div class="sim-browser">
+        <div class="sim-urlbar"><span style="color:#0284c7;">&#x1F512;</span> <span>https://minecraft.net.verif-compte.be/connexion</span></div>
+        <div class="sim-pagebody">
+          <strong>Alerte sécurité &mdash; Suspension de votre compte joueur dans 15 minutes</strong><br>
+          <span style="color:#475569;">Entrez votre adresse e-mail et votre mot de passe habituel ci-dessous pour conserver vos mondes sauvegardés.</span>
+        </div>
+      </div>`,
+    prompt: "En lisant l'adresse Web jusqu'au premier « / », s'agit-il du vrai site de Minecraft et que doit faire Sam ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Non, le vrai domaine avant le « / » est « verif-compte.be » : c'est de l'hameçonnage, il ne faut rien taper et l'envoyer à suspect@safeonweb.be.",
+        fb: "Œil d'expert ! On lit toujours le nom de domaine juste avant le premier « / » : ici le site appartient à « verif-compte.be », pas à « minecraft.net », et se signale à suspect@safeonweb.be."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Non, le vrai domaine avant le « / » est « verif-compte.be » : c'est de l'hameçonnage, il faut fermer l'onglet et appeler le 103 pour le bloquer.",
+        fb: "Tu as très bien démasqué le faux sous-domaine « verif-compte.be », mais attention au service belge : le 103 est Écoute-Enfants, alors qu'un faux site de phishing s'envoie à suspect@safeonweb.be !"
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Oui, la présence de « minecraft.net » juste après « https:// » avec un cadenas fermé prouve que la page est officielle : il peut se connecter.",
+        fb: "Piège du sous-domaine ! N'importe quel escroc propriétaire de « verif-compte.be » peut ajouter « minecraft.net. » devant son adresse et obtenir un cadenas HTTPS gratuit."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Oui, l'extension belge « .be » et l'absence de fautes prouvent que la page est sûre, à condition d'activer d'abord la navigation privée.",
+        fb: "Attention : un pirate peut très bien acheter un nom de domaine en « .be » et écrire sans faute, et la navigation privée n'empêche jamais le vol du mot de passe que tu tapes sur son formulaire !"
+      }
+    ]
+  },
+  {
+    id: "n2_2", level: 2, stepLabel: "Niveau 2 · Scan 2 / 5", crit: "c1",
+    evidenceHtml: () => `
+      <p class="sit-story">Sam joue au basket à Waremme. Dans un deuxième onglet, il a ouvert le <strong>vrai site officiel de son club sportif</strong> (ce n'est pas un faux site pirate) pour vérifier l'heure de son match de samedi. Pour accéder à l'horaire des joueurs, la page lui demande son e-mail et son mot de passe, mais observe bien le début de la barre d'adresse.</p>
+      <div class="sit-caption">La page de connexion du club sportif affichée à l'écran :</div>
+      <div class="sim-browser">
+        <div class="sim-urlbar"><span style="color:#64748b;">&#x24D8; Non sécurisé |</span> <span>http://club-basket-waremme.be/espace-membre</span></div>
+        <div class="sim-pagebody">
+          <strong>Espace joueurs &mdash; Basket Waremme</strong><br>
+          <span style="color:#475569;">Connecte-toi avec ton adresse e-mail et ton mot de passe pour consulter les horaires des entraînements et des matchs du samedi.</span>
+        </div>
+      </div>`,
+    prompt: "Quel est l'effet exact de ce « http:// » sans le « s » si Sam tape son mot de passe sur la page de son club ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "La connexion n'est pas chiffrée : son mot de passe voyage en clair sur le réseau et peut être lu par quelqu'un connecté au même Wi-Fi.",
+        fb: "Exact ! Même sur le vrai site d'un club honnête, l'absence du « s » (HTTP) fait circuler les données en clair comme sur une carte postale : on n'y tape pas de mot de passe."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "La connexion n'est pas chiffrée par défaut, mais rouvrir cette même page en mode Navigation privée suffit à chiffrer son mot de passe.",
+        fb: "Idée reçue très fréquente : la navigation privée évite seulement d'enregistrer l'historique sur ton ordinateur, mais elle ne chiffre jamais une connexion réseau en HTTP !"
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Le trajet n'est risqué que pour les codes courts : avec un mot de passe solide d'au moins 12 caractères, personne ne peut le lire sur le réseau.",
+        fb: "Attention : la longueur d'un mot de passe bloque les robots qui essaient de le deviner, mais en HTTP non chiffré, un espion sur le réseau lit directement les 12 caractères tapés en clair !"
+      },
+      {
+        k: "b3", ok: false,
+        txt: "L'absence du « s » prouve automatiquement qu'un pirate a remplacé le site du club par une fausse page d'hameçonnage pour voler les comptes.",
+        fb: "Nuance importante du cours : HTTP ne veut pas dire « faux site pirate », mais « connexion ancienne non chiffrée » (alors qu'à l'inverse, beaucoup de faux sites pirates sont en HTTPS !)."
+      }
+    ]
+  },
+  {
+    id: "n2_3", level: 2, stepLabel: "Niveau 2 · Scan 3 / 5", crit: "c1",
+    evidenceHtml: () => `
+      <p class="sit-story">Pour un travail demandé au cours de Formation numérique, Sam cherchait un site belge expliquant aux jeunes comment protéger leur vie privée sur les réseaux sociaux. Il a ouvert la page ci-dessous : elle propose des fiches explicatives gratuites et <strong>ne demande ni inscription, ni adresse e-mail, ni mot de passe</strong>.</p>
+      <div class="sit-caption">La page d'information ouverte dans le navigateur :</div>
+      <div class="sim-browser">
+        <div class="sim-urlbar"><span style="color:#0284c7;">&#x1F512;</span> <span>https://jedecide.be/les-jeunes</span></div>
+        <div class="sim-pagebody">
+          <strong>Je décide &mdash; Comprendre et protéger ta vie privée en Belgique</strong><br>
+          <span style="color:#475569;">Fiches pratiques officielles pour les 12-18 ans (Autorité de protection des données). Lecture libre sans création de compte.</span>
+        </div>
+      </div>`,
+    prompt: "En vérifiant l'adresse Web et le contenu de la page, Sam peut-il consulter ce site en toute confiance ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Oui, la page est fiable : le vrai domaine avant le « / » est bien le site officiel « jedecide.be », en HTTPS, sans aucune demande de mot de passe.",
+        fb: "Tout juste ! On combine toujours les trois vérifications : vrai nom de domaine exact avant le premier « / », connexion chiffrée HTTPS et absence de demande suspecte."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Oui, la page est fiable uniquement parce qu'elle affiche un cadenas fermé avec « https:// », ce qui garantit toujours qu'un site Web est honnête.",
+        fb: "La conclusion « Oui » était proche, mais ta justification est un piège ! Le cadenas HTTPS seul ne prouve jamais qu'un site est honnête : c'est la vérification du domaine exact « jedecide.be » qui compte."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Non, la page est suspecte : un site officiel belge de confiance doit obligatoirement se terminer par « .gouv.be » et jamais par « .be » seul.",
+        fb: "En Belgique, les sites publics et officiels de référence utilisent très souvent directement l'extension nationale « .be » (comme safeonweb.be, childfocus.be ou jedecide.be)."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Non, la page est risquée : même sans rien taper au clavier, lire cet article publie automatiquement le nom de Sam sur un annuaire public.",
+        fb: "Rassure-toi : consulter passivement une page d'information officielle sans remplir de formulaire ne publie aucune trace visible par les autres internautes."
+      }
+    ]
+  },
+  {
+    id: "n2_4", level: 2, stepLabel: "Niveau 2 · Scan 4 / 5", crit: "c3",
+    evidenceHtml: () => `
+      <p class="sit-story">Dans un autre onglet, une fausse alerte de sécurité est apparue à l'écran ! Elle essaie d'imiter le site officiel belge <strong>Safeonweb.be</strong> pour faire peur à Sam, en prétendant que son accès Internet est bloqué tant qu'il n'ouvre pas un soi-disant document PDF de vérification.</p>
+      <div class="sit-caption">L'adresse de cette page d'alerte et le fichier qu'elle demande d'ouvrir :</div>
+      <div class="sim-browser">
+        <div class="sim-urlbar"><span style="color:#0284c7;">&#x1F512;</span> <span>https://safe0nweb-belgique.be/telechargement</span></div>
+        <div class="sim-pagebody">
+          <strong>Alerte réseau &mdash; Vérification immédiate demandée</strong><br>
+          <span style="color:#475569;">Cliquez ici pour ouvrir le fichier téléchargé : <code>rapport_securite_pdf.exe</code> afin de rétablir votre connexion.</span>
+        </div>
+      </div>`,
+    prompt: "Quels sont les DEUX détails précis à l'écran qui prouvent qu'il s'agit d'une cyberattaque ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Le chiffre zéro à la place du « o » dans « safe0nweb-belgique.be » ET la vraie extension « .exe » située après le dernier point du fichier.",
+        fb: "Bien vu ! Les pirates imitent un domaine à un caractère près (0 au lieu de o) et glissent « pdf » dans le nom d'un programme exécutable « .exe » capable d'infecter le PC."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Le chiffre zéro à la place du « o » dans « safe0nweb-belgique.be » ET le format « .pdf » du fichier, car tout document PDF lance un virus à l'ouverture.",
+        fb: "Tu as bien repéré le zéro de « safe0nweb », mais regarde la toute fin du fichier : ce n'est PAS un .pdf ! C'est ce qui suit le DERNIER point (« .exe ») qui indique sa vraie nature."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "La présence d'un tiret « - » dans le domaine « safe0nweb-belgique.be » ET l'utilisation de tirets bas « _ » sans espace dans le nom du fichier.",
+        fb: "Faux : utiliser des tirets « - » ou « _ » sans espace est justement une bonne pratique informatique. Le vrai piège vient du zéro dans « safe0nweb » et de la fin en « .exe »."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "L'extension finale « .exe » située après le dernier point du fichier, alors que le domaine « safe0nweb-belgique.be » appartient bien à Safeonweb.",
+        fb: "Tu as bien repéré le programme dangereux « .exe », mais observe mieux l'adresse Web : « safe0nweb » est écrit avec un chiffre zéro et un ajout « -belgique », c'est un domaine pirate !"
+      }
+    ]
+  },
+  {
+    id: "n2_5", level: 2, stepLabel: "Niveau 2 · Scan 5 / 5", crit: "c1",
+    evidenceHtml: () => `
+      <p class="sit-story">Il y a quelques mois, Sam s'était inscrit sur un petit forum de fans de jeux vidéo en choisissant un excellent mot de passe très solide de 13 caractères : <code>T!gre_Bleu#84</code>. Aujourd'hui, ce petit forum annonce qu'il s'est fait pirater et que la liste des mots de passe de ses membres a été volée… Or, Sam utilise <strong>exactement ce même mot de passe</strong> pour son compte de l'école !</p>
+      <div class="sit-caption">Comparaison des deux comptes de Sam :</div>
+      <div class="sit-cards-2">
+        <div class="sit-mini-card">
+          <strong>1. Petit forum de jeux (piraté aujourd'hui)</strong><br>
+          Mot de passe volé dans la fuite : <code>T!gre_Bleu#84</code>
+        </div>
+        <div class="sit-mini-card">
+          <strong>2. Compte scolaire de Sam à l'école</strong><br>
+          Mot de passe actuel : <code>T!gre_Bleu#84</code> <span style="color:var(--warn); font-weight:700;">(identique !)</span>
+        </div>
+      </div>`,
+    prompt: "Malgré ses 13 caractères très compliqués, le compte scolaire de Sam est-il en danger après cette fuite ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Oui, car les pirates possèdent désormais ce code exact et vont le tester ailleurs : il doit changer son code scolaire et utiliser un code unique par site.",
+        fb: "Exact ! La règle d'or exige un mot de passe solide ET différent sur chaque compte : si un petit site fuit, réutiliser le même code ailleurs ouvre toutes tes autres portes."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Oui, son compte scolaire est menacé, mais effacer les cookies et l'historique sur l'ordinateur de la classe suffit à bloquer ce mot de passe volé.",
+        fb: "Le danger est réel, mais ta solution ne le bloque pas : ton compte scolaire est sur un serveur en ligne. Tant que tu ne changes pas le mot de passe du compte, le pirate peut s'y connecter de chez lui."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Non, car avec 13 caractères mélangeant majuscules, chiffres et symboles, les robots pirates mettront toujours plusieurs siècles à entrer sur son compte.",
+        fb: "Nuance essentielle : un robot met des siècles quand il doit deviner ton code au hasard ; mais s'il l'a déjà récupéré tout prêt dans la fuite du forum, il entre en une seconde !"
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Non, car un mot de passe dérobé sur un petit forum de jeux est automatiquement refusé par une messagerie scolaire protégée par un cadenas HTTPS.",
+        fb: "Faux : la messagerie de l'école ne sait pas que ce texte a fuité ailleurs. Si quelqu'un tape le bon mot de passe en HTTPS, le serveur scolaire lui ouvrira la session normalement."
+      }
+    ]
+  },
+
+  /* ==================== NIVEAU 3 : POSTE PARTAGÉ & RANGEMENT (5 QCM SÉQUENTIELS) ==================== */
+  {
+    id: "n3_1", level: 3, stepLabel: "Niveau 3 · Poste 1 / 5", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">Il est 15h35 : la sonnerie annonce la fin du cours en salle informatique. Sam vient de consulter sa boîte mail personnelle sur l'ordinateur n° 7 de la classe, sur lequel un élève d'une autre classe viendra travailler juste après lui. Au moment où Sam range sa trousse, une petite fenêtre s'affiche en haut du navigateur.</p>
+      <div class="sit-caption">Ce qui est affiché sur l'écran de l'ordinateur partagé :</div>
+      <div class="sim-win">
+        <div class="sim-wintop"><span>Navigateur Web &mdash; Messagerie de Sam (Poste n° 7)</span><span>[ _ ] [ &#x25A1; ] [ &times; ]</span></div>
+        <div class="sim-winbody">
+          <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:7px; padding:8px 11px; margin-bottom:8px;">
+            <strong>Message du navigateur :</strong> « Voulez-vous enregistrer le mot de passe de <code>sam.dupont@ecole.be</code> sur cet ordinateur ? » &nbsp; <strong>[ Enregistrer ]</strong> &nbsp; <strong>[ Jamais ]</strong>
+          </div>
+          <div>État de la boîte mail : <strong>Session ouverte et connectée</strong>.</div>
+        </div>
+      </div>`,
+    prompt: "Sur cet ordinateur de l'école partagé avec d'autres classes, que doit faire Sam avant de quitter sa place ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Cliquer sur « Jamais » pour refuser d'enregistrer le mot de passe, puis cliquer sur « Se déconnecter » dans sa boîte mail avant de fermer la fenêtre.",
+        fb: "Réflexe impeccable ! Sur un poste partagé : on refuse toujours l'enregistrement du mot de passe et on clique explicitement sur « Se déconnecter » avant de fermer le navigateur."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Cliquer sur « Jamais » pour refuser d'enregistrer le mot de passe, puis fermer directement le navigateur avec la croix « × » sans se déconnecter.",
+        fb: "Piège très fréquent en classe ! Fermer la fenêtre avec « × » ne coupe pas toujours ta session Web : le cookie de session reste actif et l'élève suivant risque de rouvrir ta boîte mail."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Cliquer sur « Enregistrer » puisque le code reste masqué par des points noirs, puis cliquer sur « Se déconnecter » dans sa boîte mail avant de partir.",
+        fb: "Danger : même masqué par des points noirs à l'écran, un mot de passe enregistré par le navigateur sera pré-rempli automatiquement pour n'importe quel élève assis sur ce poste après toi !"
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Cliquer sur « Enregistrer » pour gagner du temps au prochain cours, puis fermer directement le navigateur avec la croix « × » dès la sonnerie.",
+        fb: "Double imprudence sur un poste partagé : l'élève suivant aura à la fois ta session restée active et ton mot de passe pré-enregistré dans le navigateur de la classe !"
+      }
+    ]
+  },
+  {
+    id: "n3_2", level: 3, stepLabel: "Niveau 3 · Poste 2 / 5", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">En ouvrant le menu « Confidentialité » du navigateur sur l'ordinateur n° 7 de la classe, tu vois qu'il reste <strong>18 pages dans l'historique</strong> et <strong>34 cookies</strong> laissés par la séance de Sam. De son côté, Sam croit que cliquer sur « Effacer l'historique et les cookies » sur ce PC de l'école supprimera aussi une vidéo gênante qu'il a publiée hier soir sur TikTok.</p>
+      <div class="sit-caption">Ce qu'indique le menu Confidentialité sur l'ordinateur n° 7 de la classe :</div>
+      <div class="sim-win">
+        <div class="sim-wintop"><span>Paramètres du navigateur &mdash; Effacer les données de navigation</span><span>Poste n° 7</span></div>
+        <div class="sim-winbody">
+          Traces enregistrées sur cet ordinateur : <strong>18 sites visités dans l'historique</strong> et <strong>34 cookies actifs</strong>.
+        </div>
+      </div>`,
+    prompt: "Quel sera l'effet réel si l'on efface l'historique et les cookies sur cet ordinateur de la classe ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Cela ferme ses sessions et efface la liste des sites visités sur cet ordinateur, mais sa vidéo gênante reste toujours publiée en ligne sur TikTok.",
+        fb: "Exact ! Les cookies et l'historique sont des traces locales sur ce PC : les vider te protège de l'élève suivant, mais ne supprime rien de ce qui est publié sur les serveurs d'Internet."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Cela ferme ses sessions et efface la liste des sites visités sur cet ordinateur, et cela supprime aussi automatiquement sa vidéo publiée sur TikTok.",
+        fb: "Attention à la différence entre le PC local et Internet : vider le navigateur de la classe nettoie uniquement cet ordinateur, alors que la vidéo TikTok est stockée sur les serveurs du réseau social."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Il faut effacer uniquement l'historique et conserver les 34 cookies sur cet ordinateur, car ce sont les cookies qui verrouillent l'accès à ses comptes.",
+        fb: "C'est l'inverse ! L'historique n'est que la liste des pages visitées, tandis que les cookies mémorisent justement tes préférences et maintiennent tes sessions connectées."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Il vaut mieux ne rien effacer dans le navigateur de la classe, car supprimer les cookies effacerait aussi ses fichiers rangés dans le dossier Documents.",
+        fb: "Rassure-toi : effacer les cookies et l'historique ne nettoie que le navigateur Web et ne supprime jamais les travaux enregistrés dans le dossier Documents de Windows."
+      }
+    ]
+  },
+  {
+    id: "n3_3", level: 3, stepLabel: "Niveau 3 · Poste 3 / 5", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">Dans le dossier <strong>Documents</strong> de l'ordinateur, Sam ouvre son dossier personnel de cours <code>CT_Numerique-Sam_Dupont</code>. Il y voit déjà le sous-dossier de la première séquence (<code>01_Env-Numerique-IA</code>). Il clique maintenant sur <strong>« Nouveau dossier »</strong> pour créer le sous-dossier n° 2 destiné à la mission Cybersécurité.</p>
+      <div class="sit-caption">L'intérieur du dossier personnel de Sam dans l'Explorateur Windows :</div>
+      <div class="sim-win">
+        <div class="sim-wintop"><span>Explorateur Windows &mdash; Documents &rarr; CT_Numerique-Sam_Dupont</span><span>3 éléments</span></div>
+        <div class="sim-winbody" style="font-size:14px; line-height:1.6;">
+          &#x1F4C1; <code>00_Projet-Jeu-Arcade</code><br>
+          &#x1F4C1; <code>01_Env-Numerique-IA</code><br>
+          &#x1F4C1; <strong>[ Nouveau dossier n° 2 à nommer pour la Mission Cybersécurité ]</strong>
+        </div>
+      </div>`,
+    prompt: "Quel nom de sous-dossier respecte toutes les règles d'informatique vues au cours, avec la bonne explication ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "02_Mission-Cybersecurite : aucun espace ni accent pouvant casser un lien ou l'affichage, et le « 02_ » garantit un tri correct avant un futur « 10_ ».",
+        fb: "Maîtrise parfaite ! Zéro espace, zéro accent (évite les symboles illisibles comme Ã© sur un serveur), « _ » après le numéro, « - » entre les mots et zéro devant « 02 » pour le tri."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "02_Mission_Cybersécurité : le préfixe « 02_ » garantit un tri correct avant « 10_ », et garder les accents évite les fautes sur tous les serveurs.",
+        fb: "Attention aux accents dans les noms de dossiers et fichiers : lors d'un envoi vers un serveur ou un autre système, « é » se transforme souvent en caractères cassés comme « Ã© »."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "2_Mission-Cybersecurite : aucun espace ni accent dans le nom, et le zéro devant « 2 » est inutile car Windows trie toujours le chiffre 2 avant 10.",
+        fb: "Piège du tri informatique caractère par caractère : sans le zéro devant « 02_ », un ordinateur compare le premier caractère et place souvent « 10_ » (qui commence par 1) avant « 2_ » !"
+      },
+      {
+        k: "b3", ok: false,
+        txt: "02 Mission-Cybersecurite : aucun accent et présence du « 02 », car mettre un espace après le numéro aère le titre sans jamais gêner un lien Web.",
+        fb: "Attention aux espaces : dans un chemin réseau ou une adresse Web, un espace coupe souvent le lien en deux ou le remplace par « %20 ». On utilise « _ » après le numéro."
+      }
+    ]
+  },
+  {
+    id: "n3_4", level: 3, stepLabel: "Niveau 3 · Poste 4 / 5", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">Avant de quitter l'ordinateur, Sam ouvre le dossier <strong>Téléchargements</strong> pour ranger son travail. Il y voit trois fichiers : un document PDF de consignes déposé là par le professeur pour servir à toutes les classes de la semaine, ainsi que les deux fichiers personnels que Sam vient de terminer.</p>
+      <div class="sit-caption">Les 3 fichiers visibles dans le dossier Téléchargements :</div>
+      <div class="sim-win">
+        <div class="sim-wintop"><span>Explorateur Windows &mdash; Ce PC &rarr; Téléchargements</span><span>3 fichiers</span></div>
+        <div class="sim-winbody" style="font-size:14px; line-height:1.6;">
+          1. <code>Consignes_Cours_Classe.pdf</code> <span style="color:var(--muted);">&mdash; fichier commun laissé par le professeur pour toutes les classes</span><br>
+          2. <code>avatar_sam.svg</code> <span style="color:var(--muted);">&mdash; fichier personnel créé par Sam</span><br>
+          3. <code>rapport_cyber_sam_dupont.txt</code> <span style="color:var(--muted);">&mdash; fichier personnel créé par Sam</span>
+        </div>
+      </div>`,
+    prompt: "Quelle manipulation range les deux fichiers de Sam dans « 02_Mission-Cybersecurite » sans laisser de doublon ni gêner les autres classes ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Sélectionner uniquement les 2 fichiers de Sam, faire Ctrl + X puis Ctrl + V dans 02_Mission-Cybersecurite, et laisser le PDF commun sur place.",
+        fb: "Exact ! Ctrl + X (Couper) suivi de Ctrl + V (Coller) déplace tes deux fichiers sans laisser de copie dans Téléchargements, tout en laissant le PDF commun aux autres classes."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Sélectionner uniquement les 2 fichiers de Sam, faire Ctrl + C puis Ctrl + V dans 02_Mission-Cybersecurite, et laisser le PDF commun sur place.",
+        fb: "Presque, mais regarde le raccourci : Ctrl + C fait « Copier » au lieu de « Couper » ! Tes deux fichiers resteraient alors en double dans le dossier Téléchargements de la classe."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Sélectionner les 3 fichiers avec Ctrl + A, puis faire Ctrl + X et Ctrl + V dans 02_Mission-Cybersecurite pour vider complètement Téléchargements.",
+        fb: "Attention au partage du poste : avec Ctrl + A, tu enlèverais aussi Consignes_Cours_Classe.pdf dont les élèves de l'heure suivante ont besoin !"
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Sélectionner uniquement les 2 fichiers de Sam, créer un raccourci vers 02_Mission-Cybersecurite, puis supprimer les originaux de Téléchargements.",
+        fb: "Piège classique sous Windows : un raccourci n'est qu'une flèche vers le fichier original. Si tu supprimes ensuite l'original dans Téléchargements, ton raccourci ne s'ouvrira plus !"
+      }
+    ]
+  },
+  {
+    id: "n3_5", level: 3, stepLabel: "Niveau 3 · Poste 5 / 5", crit: "c2",
+    evidenceHtml: () => `
+      <p class="sit-story">Pour remplir un formulaire d'inscription, Sam avait posé une photo de sa vraie carte d'identité (<code>photo_carte_identite_sam.jpg</code>) sur le <strong>Bureau</strong> de l'ordinateur de la classe. Avant de partir, il a cliqué une fois sur cette photo et a appuyé sur la touche <strong>Suppr</strong> (Delete) du clavier en croyant l'avoir effacée définitivement.</p>
+      <div class="sit-caption">État de l'ordinateur n° 7 juste après le départ de Sam :</div>
+      <div class="sim-win">
+        <div class="sim-wintop"><span>Bureau Windows &mdash; Poste partagé n° 7</span><span>Vérification des fichiers</span></div>
+        <div class="sim-winbody" style="font-size:14px; line-height:1.55;">
+          &bull; <strong>Sur le Bureau :</strong> l'icône <code>photo_carte_identite_sam.jpg</code> n'est plus affichée.<br>
+          &bull; <strong>Icône Corbeille Windows :</strong> indique qu'un fichier s'y trouve toujours.
+        </div>
+      </div>`,
+    prompt: "Pourquoi le simple fait d'avoir appuyé une fois sur la touche « Suppr » ne suffit-il pas à effacer sa carte d'identité de cet ordinateur ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Parce que la touche Suppr envoie seulement le fichier dans la Corbeille Windows, d'où l'élève suivant peut le restaurer tant qu'elle n'est pas vidée.",
+        fb: "Bien vu ! Sur un ordinateur partagé, supprimer un document personnel sensible avec « Suppr » doit toujours être suivi d'un clic droit « Vider la Corbeille »."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Parce que la touche Suppr déplace le fichier dans la mémoire vive RAM, où l'image restera enregistrée plusieurs jours même si on éteint le PC.",
+        fb: "Rappel Séquence 1 : la touche Suppr envoie le fichier dans la Corbeille sur le disque de stockage (SSD), pas dans la RAM — et la RAM se vide justement dès qu'on éteint le PC !"
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Parce qu'une photo enregistrée au format .jpg sur le Bureau ne disparaît réellement qu'après avoir vidé l'historique et les cookies du navigateur.",
+        fb: "Confusion entre Windows et le Web : l'historique et les cookies concernent uniquement le navigateur Internet, pas les fichiers posés sur le Bureau ou dans la Corbeille Windows."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Parce que la touche Suppr efface uniquement l'icône visible sur le Bureau tout en créant automatiquement un doublon dans le dossier Documents.",
+        fb: "Faux : Windows ne crée pas de copie dans Documents quand on appuie sur Suppr ; il place le fichier dans la Corbeille, qu'il suffit de vider pour achever la suppression."
+      }
+    ]
+  },
+
+  /* ==================== NIVEAU 4 : URGENCES CYBER EN BELGIQUE & DÉBRIEFING (4 QCM + DÉBRIEFING) ==================== */
+  {
+    id: "n4_1", level: 4, stepLabel: "Niveau 4 · Alerte 1 / 4", crit: "c3",
+    evidenceHtml: () => `
+      <p class="sit-story">Le soir à 19h14, de retour à la maison, le téléphone de Sam vibre. Dans un grand groupe de discussion qui rassemble plein d'élèves de 1re année, une personne cachée derrière un compte anonyme vient d'envoyer un montage photo humiliant pour se moquer de <strong>Samir</strong>, un camarade de classe, et annonce qu'elle va effacer son message dans deux minutes.</p>
+      <div class="sit-caption">Le message qui vient d'apparaître sur le téléphone de Sam :</div>
+      <div class="sim-chat">
+        <div class="sim-sender">Compte_Anonyme_1re &middot; 19h14 (Groupe des élèves de 1re)</div>
+        <div>« Regardez le montage photo sur Samir au cours de gym ! Partagez-le vite partout avant que je supprime mon message dans 2 minutes ! »</div>
+      </div>`,
+    prompt: "Que doit faire Sam tout de suite face à ce cyberharcèlement, et vers quel numéro belge gratuit peut-on se tourner ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Prendre une capture d'écran comme preuve sans relayer l'image, bloquer et signaler le compte, puis prévenir un adulte ou Écoute-Enfants au 103.",
+        fb: "Excellente réaction ! On fige d'abord la preuve avant qu'elle ne soit effacée, on refuse de rediffuser l'image humiliante, on bloque/signale et on parle à un adulte ou au 103 (gratuit et anonyme)."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Supprimer tout de suite la discussion pour effacer l'image de son téléphone, quitter le groupe et signaler l'adresse à suspect@safeonweb.be.",
+        fb: "Double piège : effacer la conversation avant la capture d'écran détruit la preuve si l'auteur supprime son message ; et suspect@safeonweb.be traite le phishing, pas le harcèlement (103)."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Prendre une capture d'écran, la transférer à trois amis pour démasquer le coupable ensemble dans le groupe, puis appeler Écoute-Enfants au 103.",
+        fb: "Attention : même pour aider, retransférer l'image humiliante à d'autres élèves amplifie sa circulation, et répondre dans le groupe envenime l'attaque au lieu de protéger Samir."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Fermer le message sans faire de capture d'écran ni alerter personne, car une publication effacée après deux minutes ne laisse plus aucune trace.",
+        fb: "Faux : en deux minutes sur un grand groupe scolaire, des dizaines d'écrans ont déjà vu ou enregistré l'image. Il faut capturer la preuve et prévenir un adulte immédiatement."
+      }
+    ]
+  },
+  {
+    id: "n4_2a", level: 4, stepLabel: "Niveau 4 · Alerte 2 / 4", crit: "c3",
+    evidenceHtml: () => `
+      <p class="sit-story">À 20h42, Sam joue à son jeu vidéo préféré en ligne. Depuis quelques jours, un joueur qu'il ne connaît pas dans la vraie vie lui fait plein de compliments. Ce soir, cet inconnu vient tout juste de lui payer une tenue virtuelle dans le jeu, puis lui envoie un message menaçant. Sam panique et croit qu'il est en tort parce qu'il a accepté le cadeau.</p>
+      <div class="sit-caption">Le message privé reçu par Sam dans la messagerie du jeu :</div>
+      <div class="sim-chat">
+        <div class="sim-sender">LegendPlayer_99 &middot; 20h42 (Message privé en jeu)</div>
+        <div>« Je viens de t'offrir la tenue payante que tu voulais ! Maintenant envoie-moi une photo de toi dans ta chambre, sinon je raconte à tout le monde que tu as piraté mon compte… »</div>
+      </div>`,
+    prompt: "Comment s'appelle précisément ce piège, et Sam est-il en tort d'avoir accepté la tenue offerte ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "C'est de la cybermanipulation, et Sam n'est jamais en tort : le cadeau était un piège volontaire utilisé par l'inconnu pour faire pression sur lui.",
+        fb: "Repère fondamental du cours : flatter ou offrir un cadeau pour exercer un chantage ensuite s'appelle la cybermanipulation, et la victime n'est JAMAIS responsable !"
+      },
+      {
+        k: "b1", ok: false,
+        txt: "C'est de la cybermanipulation, mais Sam est en tort d'avoir accepté un cadeau payant et doit d'abord rembourser l'inconnu avant de demander de l'aide.",
+        fb: "Tu as le bon terme (cybermanipulation), mais retiens bien ceci : le manipulateur utilise exprès la culpabilité du cadeau pour empêcher le jeune de parler. Sam n'a rien à rembourser et n'est pas en tort !"
+      },
+      {
+        k: "b2", ok: false,
+        txt: "C'est de l'hameçonnage par messagerie, et Sam n'est jamais en tort tant qu'il n'a pas donné le mot de passe de son compte à cet autre joueur.",
+        fb: "Sam n'est effectivement pas en tort, mais attention au terme exact : l'hameçonnage imite un site/service pour voler des codes, tandis qu'un individu qui flatte puis fait chanter un jeune fait de la cybermanipulation."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "C'est de l'hameçonnage par messagerie, et Sam est en tort d'avoir accepté un achat intégré venant d'une personne extérieure à sa liste d'amis.",
+        fb: "Double erreur : ce chantage par un inconnu après un cadeau est de la cybermanipulation (pas de l'hameçonnage), et un jeune ciblé par un manipulateur n'est jamais fautif."
+      }
+    ]
+  },
+  {
+    id: "n4_2b", level: 4, stepLabel: "Niveau 4 · Alerte 3 / 4", crit: "c3",
+    evidenceHtml: () => `
+      <p class="sit-story">Face à ce même inconnu (<code>LegendPlayer_99</code>) qui exige une photo de Sam dans sa chambre en le menaçant dans le chat privé du jeu, Sam se demande comment réagir à la seconde même et quel service d'urgence belge spécialisé fonctionne gratuitement 24h/24.</p>
+      <div class="sit-caption">Rappel du chantage reçu par Sam en message privé :</div>
+      <div class="sim-chat">
+        <div class="sim-sender">LegendPlayer_99 &middot; Message privé</div>
+        <div>« Envoie-moi vite la photo dans ta chambre d'ici 5 minutes, sinon je fais bannir ton compte devant tout le monde ! »</div>
+      </div>`,
+    prompt: "Quelle réaction immédiate protège Sam, et quel service belge gratuit répond 24h/24 face à cette cybermanipulation ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Refuser d'envoyer la moindre photo, garder les captures d'écran des menaces, bloquer le compte et alerter un adulte ou Child Focus au 116 000.",
+        fb: "Exact ! On ne cède jamais au chantage, on conserve les preuves, on coupe le contact et on s'adresse tout de suite à un adulte de confiance ou à Child Focus au numéro gratuit 116 000 (24h/24)."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Refuser d'envoyer la moindre photo, effacer toute la conversation pour faire disparaître les menaces et écrire à suspect@safeonweb.be.",
+        fb: "Bien de ne rien envoyer, mais attention à deux erreurs : effacer les messages supprime les preuves contre le manipulateur, et suspect@safeonweb.be sert aux faux mails de phishing (ici c'est Child Focus au 116 000)."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Envoyer une seule photo très sombre où l'on distingue peu sa chambre pour calmer l'inconnu, puis bloquer son profil sans inquiéter ses parents.",
+        fb: "Surtout pas ! Envoyer même une première image donne une arme supplémentaire au maître-chanteur pour exiger encore plus ensuite, et garder le secret protège le manipulateur."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Continuer à discuter seul avec le joueur pour le convaincre de reprendre sa tenue virtuelle, puis déposer une réclamation sur le site PEGI.",
+        fb: "Danger : il ne faut jamais négocier seul avec un cybermanipulateur (il faut couper l'échange après capture d'écran), et PEGI est un label d'âge des jeux, pas un service d'aide d'urgence (116 000)."
+      }
+    ]
+  },
+  {
+    id: "n4_3", level: 4, stepLabel: "Niveau 4 · Alerte 4 / 4", crit: "c3",
+    evidenceHtml: () => `
+      <p class="sit-story">Depuis plusieurs semaines, les soirées sont tendues à la maison pour Sam. Même la veille des jours d'école, il n'arrive plus à s'arrêter de jouer en ligne. Quand ses parents lui demandent de poser son téléphone, Sam se met en colère et leur répond : <strong>« Mais en classe aussi, le professeur nous fait travailler sur un ordinateur ! »</strong></p>
+      <div class="sit-caption">Ce que ses parents constatent presque chaque soir de la semaine :</div>
+      <div class="sit-settings-list">
+        <div class="sit-setting-row"><strong>Sommeil :</strong> Sam joue jusqu'à minuit passé et garde son téléphone allumé à côté de son oreiller.</div>
+        <div class="sit-setting-row"><strong>École :</strong> ses devoirs ne sont plus faits et il somnole dès la première heure de cours.</div>
+        <div class="sit-setting-row"><strong>Humeur :</strong> il s'énerve très fort dès qu'on lui demande d'éteindre son écran.</div>
+      </div>`,
+    prompt: "Qu'est-ce qui montre que Sam souffre ici de cyberdépendance le soir, contrairement au travail sur ordinateur réalisé en classe ?",
+    choices: [
+      {
+        k: "ok", ok: true,
+        txt: "Il a perdu le contrôle de son temps d'écran au point de nuire à son sommeil, à ses devoirs scolaires et à son humeur quand il doit s'arrêter.",
+        fb: "Exact ! Ce n'est pas l'outil numérique utilisé pour apprendre qui pose problème, mais la perte de contrôle qui déséquilibre le sommeil, la scolarité, la santé ou les relations."
+      },
+      {
+        k: "b1", ok: false,
+        txt: "Il dépasse une durée totale d'une heure d'écran dans sa journée, car toute minute passée sur un PC scolaire compte comme une cyberdépendance.",
+        fb: "Nuance importante : réaliser un travail encadré à l'école avec un objectif précis n'a rien à voir avec une perte de contrôle nocturne qui détruit ton sommeil."
+      },
+      {
+        k: "b2", ok: false,
+        txt: "Il utilise un petit écran de téléphone sans activer le Mode sombre, alors que jouer jusqu'à minuit sur un grand écran d'ordinateur ne fatigue pas.",
+        fb: "Faux : même sur un grand écran ou en mode sombre, jouer tard dans la nuit maintient le cerveau en alerte et empiète directement sur les heures de sommeil."
+      },
+      {
+        k: "b3", ok: false,
+        txt: "Il joue à un jeu connecté en Wi-Fi après le souper, tandis qu'un jeu vidéo hors-ligne utilisé jusqu'à minuit n'a aucun effet sur la fatigue en cours.",
+        fb: "En ligne ou hors-ligne, veiller jusqu'à minuit devant un jeu prive ton corps de sommeil réparateur et délaisse tes devoirs : c'est la perte de limites qui définit la cyberdépendance."
+      }
+    ]
+  },
+  {
+    id: "n4_debrief", level: 4, type: "debrief"
+  }
+];
+
+let STEPS = BASE_STEPS.map(s => Object.assign({}, s));
+
+function buildShuffledSteps(savedOrderIds) {
+  let ordered;
+  if (Array.isArray(savedOrderIds) && savedOrderIds.length === BASE_STEPS.length) {
+    const byId = new Map(BASE_STEPS.map(s => [s.id, Object.assign({}, s)]));
+    ordered = savedOrderIds.map(id => byId.get(id)).filter(Boolean);
+    if (ordered.length !== BASE_STEPS.length) ordered = null;
+  }
+  if (!ordered) {
+    ordered = [];
+    const levelPrefix = { 1: "Défi", 2: "Scan", 3: "Poste", 4: "Alerte" };
+    [1, 2, 3, 4].forEach(lvl => {
+      const qcms = shuffleArray(
+        BASE_STEPS.filter(s => s.level === lvl && !s.type).map(s => Object.assign({}, s))
+      );
+      const specials = BASE_STEPS
+        .filter(s => s.level === lvl && !!s.type)
+        .map(s => Object.assign({}, s));
+      const totalForLabel = lvl === 1 ? qcms.length + specials.length : qcms.length;
+      qcms.forEach((s, idx) => {
+        s.stepLabel = `Niveau ${lvl} · ${levelPrefix[lvl]} ${idx + 1} / ${totalForLabel}`;
+      });
+      ordered.push(...qcms, ...specials);
+    });
+  } else {
+    const levelPrefix = { 1: "Défi", 2: "Scan", 3: "Poste", 4: "Alerte" };
+    [1, 2, 3, 4].forEach(lvl => {
+      const qcms = ordered.filter(s => s.level === lvl && !s.type);
+      const specials = ordered.filter(s => s.level === lvl && !!s.type);
+      const totalForLabel = lvl === 1 ? qcms.length + specials.length : qcms.length;
+      qcms.forEach((s, idx) => {
+        s.stepLabel = `Niveau ${lvl} · ${levelPrefix[lvl]} ${idx + 1} / ${totalForLabel}`;
+      });
+    });
+  }
+  STEPS = ordered;
+  STATE.stepOrder = STEPS.map(s => s.id);
+}
+
+/* ===================== ÉTAT EN MÉMOIRE VIVE & MOTEUR LECTURE + JAUGE BONUS XP SANS STRESS ===================== */
+function getDecisionSeconds() {
+  return document.body.classList.contains("dys-mode") ? 100 : 75;
+}
+
+const STATE = {
+  started: false,
+  ownerUserId: null,
+  prenom: "", nom: "", classe: "",
+  stepIdx: 0,
+  xp: 0, combo: 1, maxCombo: 1, mistakes: 0,
+  answers: {},      // stepId -> { pickedKey, ok, shuffledOrder, timedOut }
+  pwOk: false,
+  pwAwarded: false,
+  justif: "",
+  completed: false,
+  reportSaved: false,
+  savedReportName: "",
+  savedViaPicker: false,
+  jsonSaved: false,
+  attemptId: null,
+  startedAtMs: null,
+  badges: { priv: false, pw: false, radar: false, desk: false, urg: false }
+};
+let allowUnguardedUnload = false;
+let pendingExitCallback = null;
+
+let phase = "idle"; // "reading" | "deciding" | "answered" | "idle"
+let phaseRemainingMs = 0;
+let phaseTotalMs = 1;
+let lastTickAt = 0;
+let timerInterval = null;
+let pausedByLexique = false;
+
+function stopActiveTimers() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function spawnFloater(text, isBad, anchorEl) {
+  const div = document.createElement("div");
+  div.className = "xp-floater" + (isBad ? " bad" : "");
+  div.textContent = text;
+  let x = window.innerWidth * 0.5, y = 130;
+  if (anchorEl && anchorEl.getBoundingClientRect) {
+    const r = anchorEl.getBoundingClientRect();
+    x = Math.min(window.innerWidth - 90, Math.max(90, r.left + r.width / 2));
+    y = Math.max(70, r.top);
+  }
+  div.style.left = x + "px";
+  div.style.top = y + "px";
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 1050);
+}
+
+function addXp(base, speedBonus, label, anchorEl) {
+  const mult = STATE.combo;
+  const gained = base * mult + speedBonus;
+  STATE.xp += gained;
+  STATE.combo = Math.min(5, STATE.combo + 1);
+  if (STATE.combo > STATE.maxCombo) STATE.maxCombo = STATE.combo;
+  playSfx("ok", mult);
+  spawnFloater(`+${gained} XP` + (mult > 1 ? ` (×${mult})` : ""), false, anchorEl);
+  showToast(`+${gained} XP — ${label}`);
+  syncChrome(true);
+}
+
+function registerMistake(msg, anchorEl) {
+  STATE.mistakes++;
+  STATE.combo = 1;
+  playSfx("err");
+  spawnFloater("Combo ×1", true, anchorEl);
+  showToast(msg);
+  syncChrome(false);
+}
+
+function countSolvedInLevel(lvl) {
+  return STEPS.filter(s => s.level === lvl).filter(s => {
+    if (s.type === "forge") return STATE.pwOk;
+    if (s.type === "debrief") return STATE.completed;
+    return !!STATE.answers[s.id];
+  }).length;
+}
+
+function countRightInLevel(lvl) {
+  return STEPS.filter(s => s.level === lvl && !s.type).filter(s => STATE.answers[s.id]?.ok).length;
+}
+
+function syncChrome(popCombo) {
+  document.getElementById("hudXp").textContent = `${STATE.xp} XP`;
+  const cEl = document.getElementById("hudCombo");
+  cEl.innerHTML = `Combo &times;${STATE.combo}`;
+  if (popCombo) {
+    cEl.classList.add("pop");
+    setTimeout(() => cEl.classList.remove("pop"), 200);
+  }
+
+  // Progression sur 20 étapes
+  const doneCount = Object.keys(STATE.answers).length + (STATE.pwOk ? 1 : 0) + (STATE.completed ? 1 : 0);
+  document.getElementById("railFill").style.width = Math.min(100, Math.round((doneCount / STEPS.length) * 100)) + "%";
+
+  // Badges
+  const bChecks = [
+    ["priv", "bdgPriv", countRightInLevel(1) >= 5],
+    ["pw", "bdgPw", STATE.pwOk],
+    ["radar", "bdgRadar", countRightInLevel(2) >= 4],
+    ["desk", "bdgDesk", countRightInLevel(3) >= 4],
+    ["urg", "bdgUrg", countRightInLevel(4) >= 3]
+  ];
+  bChecks.forEach(([k, id, cond]) => {
+    if (cond && !STATE.badges[k]) STATE.badges[k] = true;
+    document.getElementById(id).classList.toggle("unlocked", !!STATE.badges[k]);
+  });
+
+  // État des pilules de niveaux
+  const curLvl = STEPS[STATE.stepIdx]?.level || 4;
+  [1, 2, 3, 4].forEach(l => {
+    const totalL = STEPS.filter(s => s.level === l).length;
+    const pill = document.getElementById("pillL" + l);
+    const onBilan = !document.getElementById("viewBilan").classList.contains("hidden");
+    pill.classList.toggle("active", !onBilan && curLvl === l);
+    pill.classList.toggle("cleared", countSolvedInLevel(l) === totalL);
+  });
+  const bPill = document.getElementById("pillBilan");
+  bPill.disabled = !STATE.completed;
+}
+
+/* ===================== ISOLATION STRICTE ENTRE ÉLÈVES SUR POSTE PARTAGÉ ===================== */
+function wipeSessionForAccountChange() {
+  stopActiveTimers();
+  phase = "idle";
+  window._pendingChoiceKey = null;
+
+  STATE.started = false;
+  STATE.ownerUserId = null;
+  STATE.prenom = "";
+  STATE.nom = "";
+  STATE.classe = "";
+  STATE.stepIdx = 0;
+  STATE.xp = 0;
+  STATE.combo = 1;
+  STATE.maxCombo = 1;
+  STATE.mistakes = 0;
+  STATE.answers = {};
+  STATE.pwOk = false;
+  STATE.pwAwarded = false;
+  STATE.justif = "";
+  STATE.completed = false;
+  STATE.reportSaved = false;
+  STATE.savedReportName = "";
+  STATE.savedViaPicker = false;
+  STATE.jsonSaved = false;
+  STATE.attemptId = null;
+  STATE.startedAtMs = null;
+  STATE.badges = { priv: false, pw: false, radar: false, desk: false, urg: false };
+
+  ["inpPw", "txtJustif", "inpPrenom", "inpNom"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  const clsEl = document.getElementById("inpClasse");
+  if (clsEl) clsEl.value = "";
+
+  closeMustSaveDialog();
+  const lex = document.getElementById("lexOverlay");
+  if (lex) lex.classList.add("hidden");
+  pausedByLexique = false;
+
+  document.getElementById("hudAgent").classList.add("hidden");
+  document.getElementById("hudAgentSep").classList.add("hidden");
+  document.getElementById("btnSaveHdr").classList.add("hidden");
+  document.getElementById("btnResetHdr").classList.add("hidden");
+  document.getElementById("missionRail").classList.add("hidden");
+
+  hideAllStageViews();
+  document.getElementById("viewBriefing").classList.remove("hidden");
+  syncChrome(false);
+}
+
+function syncIdentityFromActivePassport() {
+  if (!window.ARWPassport) return true;
+  const u = window.ARWPassport.getUser();
+  if (!u) return false;
+  if (STATE.started && STATE.ownerUserId && STATE.ownerUserId !== u.id) {
+    wipeSessionForAccountChange();
+    return false;
+  }
+  const parts = window.ARWPassport.splitDisplayParts();
+  STATE.ownerUserId = u.id;
+  STATE.prenom = parts.firstName;
+  STATE.nom = parts.lastName || "";
+  STATE.classe = parts.className;
+  return true;
+}
+
+/* ===================== DÉMARRAGE & NAVIGATION 1 ÉCRAN À LA FOIS ===================== */
+function startSession() {
+  const err = document.getElementById("errStart");
+  let nextOwnerId = null;
+  let nextPrenom = "";
+  let nextNom = "";
+  let nextClasse = "";
+
+  if (window.ARWPassport) {
+    const u = window.ARWPassport.getUser();
+    if (!u) {
+      window.ARWPassport.openLoginModal("student");
+      return;
+    }
+    const parts = window.ARWPassport.splitDisplayParts();
+    nextOwnerId = u.id;
+    nextPrenom = parts.firstName;
+    nextNom = parts.lastName || "";
+    nextClasse = parts.className;
+  } else {
+    const p = document.getElementById("inpPrenom").value.trim();
+    const n = document.getElementById("inpNom").value.trim();
+    const c = document.getElementById("inpClasse").value;
+    if (!p || !n || !c) {
+      err.textContent = "Indique ton prénom, ton nom et ta classe pour lancer l'opération.";
+      err.classList.remove("hidden");
+      playSfx("err");
+      return;
+    }
+    nextPrenom = p; nextNom = n; nextClasse = c;
+  }
+  err.classList.add("hidden");
+
+  // Toujours repartir d'une session 100 % vierge au démarrage
+  STATE.ownerUserId = nextOwnerId;
+  STATE.prenom = nextPrenom;
+  STATE.nom = nextNom;
+  STATE.classe = nextClasse;
+  STATE.stepIdx = 0;
+  STATE.xp = 0;
+  STATE.combo = 1;
+  STATE.maxCombo = 1;
+  STATE.mistakes = 0;
+  STATE.answers = {};
+  STATE.pwOk = false;
+  STATE.pwAwarded = false;
+  STATE.justif = "";
+  STATE.completed = false;
+  STATE.reportSaved = false;
+  STATE.savedReportName = "";
+  STATE.savedViaPicker = false;
+  STATE.jsonSaved = false;
+  STATE.badges = { priv: false, pw: false, radar: false, desk: false, urg: false };
+  STATE.attemptId = "pc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  STATE.startedAtMs = Date.now();
+  ["inpPw", "txtJustif"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+
+  buildShuffledSteps(null);
+  STATE.started = true;
+  unlockSessionChrome();
+  renderCurrentStep();
+}
+
+function unlockSessionChrome() {
+  if (!window.ARWPassport) {
+    document.getElementById("hudAgent").textContent = `${STATE.prenom} ${STATE.nom} (${STATE.classe})`;
+    document.getElementById("hudAgent").classList.remove("hidden");
+    document.getElementById("hudAgentSep").classList.remove("hidden");
+  }
+  document.getElementById("btnSaveHdr").classList.remove("hidden");
+  document.getElementById("btnResetHdr").classList.remove("hidden");
+  document.getElementById("missionRail").classList.remove("hidden");
+  document.getElementById("viewBriefing").classList.add("hidden");
+  syncChrome(false);
+}
+
+function hideAllStageViews() {
+  ["viewBriefing", "viewChallenge", "viewForge", "viewDebrief", "viewBilan"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+}
+
+function jumpToLevel(lvl) {
+  if (!STATE.started) return;
+  playSfx("click");
+  // Aller au premier défi non résolu de ce niveau, sinon au premier défi du niveau
+  let idx = STEPS.findIndex(s => s.level === lvl && (
+    s.type === "forge" ? !STATE.pwOk :
+    s.type === "debrief" ? !STATE.completed :
+    !STATE.answers[s.id]
+  ));
+  if (idx === -1) idx = STEPS.findIndex(s => s.level === lvl);
+  if (idx !== -1) {
+    STATE.stepIdx = idx;
+    renderCurrentStep();
+  }
+}
+
+function renderCurrentStep() {
+  stopActiveTimers();
+  hideAllStageViews();
+  const step = STEPS[STATE.stepIdx];
+  if (!step) {
+    showBilanView();
+    return;
+  }
+
+  if (step.type === "forge") {
+    phase = "idle";
+    document.getElementById("viewForge").classList.remove("hidden");
+    updateForge();
+    syncChrome(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  if (step.type === "debrief") {
+    phase = "idle";
+    document.getElementById("viewDebrief").classList.remove("hidden");
+    document.getElementById("txtJustif").value = STATE.justif || "";
+    syncChrome(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  // Écran Défi QCM focalisé
+  document.getElementById("viewChallenge").classList.remove("hidden");
+  document.getElementById("chKicker").textContent = step.stepLabel;
+  document.getElementById("chEvidence").innerHTML = step.evidenceHtml();
+  document.getElementById("chPrompt").textContent = step.prompt;
+
+  const prev = STATE.answers[step.id];
+  const letters = ["A", "B", "C", "D"];
+  let orderedChoices;
+  if (prev && prev.order) {
+    orderedChoices = prev.order.map(k => step.choices.find(c => c.k === k)).filter(Boolean);
+  } else {
+    orderedChoices = shuffleArray(step.choices);
+    step._currentOrder = orderedChoices.map(c => c.k);
+  }
+
+  const choicesBox = document.getElementById("chChoices");
+  choicesBox.innerHTML = orderedChoices.map((c, i) => `
+    <button type="button" class="choice-card" data-key="${c.k}" aria-pressed="false" onclick="selectChoice('${step.id}', '${c.k}', this)">
+      <span class="choice-letter">${letters[i]}</span>
+      <span>${c.txt}</span>
+    </button>
+  `).join("");
+
+  window._pendingChoiceKey = null;
+  const fbBox = document.getElementById("chFeedback");
+  const valBtn = document.getElementById("btnValidateChoice");
+  const nextBtn = document.getElementById("btnNextStep");
+  const readBanner = document.getElementById("readingBanner");
+
+  if (prev) {
+    // Déjà répondu : afficher directement l'état corrigé sans relancer le chrono
+    phase = "answered";
+    choicesBox.classList.remove("hidden");
+    readBanner.classList.add("hidden");
+    valBtn.classList.add("hidden");
+    applyAnsweredVisuals(step, prev);
+    nextBtn.classList.remove("hidden");
+    updateTimerDisplayAnswered(prev);
+  } else {
+    // Nouveau défi : lecture libre sans minuteur jusqu'au clic ou touche Entrée
+    phase = "reading";
+    window._stepReadStartedAt = performance.now();
+    window._lexiqueAccumMs = 0;
+    window._lexiqueOpenedAt = 0;
+    window._lastComputedReadMs = null;
+    fbBox.classList.add("hidden");
+    fbBox.innerHTML = "";
+    valBtn.classList.add("hidden");
+    valBtn.disabled = true;
+    valBtn.textContent = "Sélectionne une réponse";
+    nextBtn.classList.add("hidden");
+    choicesBox.classList.add("hidden");
+    readBanner.classList.remove("hidden");
+    updateTimerUi();
+    setTimeout(() => {
+      const b = document.getElementById("btnRevealChoices");
+      if (b) b.focus({ preventScroll: true });
+    }, 20);
+  }
+
+  syncChrome(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ===================== DÉVERROUILLAGE PAR CLIC OU ENTRÉE PUIS JAUGE BONUS SANS STRESS (75s / 100s DYS) ===================== */
+function revealChoices() {
+  if (phase !== "reading") return;
+  stopActiveTimers();
+  const rawReadMs = performance.now() - (window._stepReadStartedAt || performance.now()) - (window._lexiqueAccumMs || 0);
+  window._lastComputedReadMs = Math.max(250, Math.round(rawReadMs));
+  document.getElementById("readingBanner").classList.add("hidden");
+  document.getElementById("chChoices").classList.remove("hidden");
+  window._pendingChoiceKey = null;
+  const valBtn = document.getElementById("btnValidateChoice");
+  valBtn.disabled = true;
+  valBtn.textContent = "Sélectionne une réponse";
+  valBtn.classList.remove("hidden");
+  phase = "deciding";
+  phaseTotalMs = getDecisionSeconds() * 1000;
+  phaseRemainingMs = phaseTotalMs;
+  lastTickAt = performance.now();
+  playSfx("tick");
+  updateTimerUi();
+
+  timerInterval = setInterval(() => {
+    if (pausedByLexique) {
+      lastTickAt = performance.now();
+      return;
+    }
+    const now = performance.now();
+    phaseRemainingMs -= (now - lastTickAt);
+    lastTickAt = now;
+
+    if (phase === "deciding") {
+      if (phaseRemainingMs <= 0) {
+        // Zéro pénalité et zéro fermeture forcée : l'élève continue sa lecture à son rythme sans le bonus XP de vitesse.
+        phaseRemainingMs = 0;
+        stopActiveTimers();
+        updateTimerUi();
+      } else {
+        updateTimerUi();
+      }
+    }
+  }, 100);
+}
+
+function updateTimerUi() {
+  const w = document.getElementById("timerWidget");
+  const fill = document.getElementById("timerFill");
+  const txt = document.getElementById("timerText");
+
+  if (phase === "reading") {
+    w.className = "timer-widget reading";
+    w.title = "Lis d'abord tranquillement la situation et la question";
+    fill.style.width = "100%";
+    txt.textContent = "En lecture";
+  } else if (phase === "deciding") {
+    if (phaseRemainingMs <= 0) {
+      w.className = "timer-widget relaxed";
+      w.title = "Bonus XP écoulé, mais aucune pénalité : prends le temps de finir de lire et valide ta réponse";
+      fill.style.width = "0%";
+      txt.textContent = "À ton rythme";
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, (phaseRemainingMs / phaseTotalMs) * 100));
+    fill.style.width = pct + "%";
+    const s = Math.ceil(phaseRemainingMs / 1000);
+    w.className = "timer-widget" + (s <= 12 ? " gentle-end" : "");
+    w.title = "Jauge de bonus XP : même à 0 s, la question reste ouverte sans compter faux";
+    txt.textContent = `Bonus · ${s} s`;
+  }
+}
+
+function updateTimerDisplayAnswered(rec) {
+  const w = document.getElementById("timerWidget");
+  const fill = document.getElementById("timerFill");
+  const txt = document.getElementById("timerText");
+  w.className = "timer-widget";
+  fill.style.width = rec.ok ? "100%" : "0%";
+  txt.textContent = rec.timedOut ? "Temps écoulé" : (rec.ok ? "Validé ✓" : "Corrigé");
+}
+
+function handleTimeout() {
+  stopActiveTimers();
+  const step = STEPS[STATE.stepIdx];
+  if (!step || STATE.answers[step.id]) return;
+  phase = "answered";
+  window._pendingChoiceKey = null;
+  document.getElementById("btnValidateChoice").classList.add("hidden");
+  const rec = {
+    pickedKey: "__timeout__",
+    ok: false,
+    timedOut: true,
+    readMs: window._lastComputedReadMs || null,
+    order: step._currentOrder || step.choices.map(c => c.k)
+  };
+  STATE.answers[step.id] = rec;
+  maybeSendPosteCheckpoint(false);
+  registerMistake("Temps écoulé ! Lis bien l'explication avant de continuer.", document.getElementById("timerWidget"));
+  applyAnsweredVisuals(step, rec);
+  updateTimerDisplayAnswered(rec);
+  document.getElementById("btnNextStep").classList.remove("hidden");
+}
+
+function selectChoice(stepId, key) {
+  if (phase !== "deciding") return;
+  const step = STEPS[STATE.stepIdx];
+  if (!step || step.id !== stepId || STATE.answers[stepId]) return;
+
+  window._pendingChoiceKey = key;
+  playSfx("click");
+
+  document.querySelectorAll("#chChoices .choice-card").forEach(btn => {
+    const isSel = btn.getAttribute("data-key") === key;
+    btn.classList.toggle("is-selected", isSel);
+    btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+  });
+
+  const valBtn = document.getElementById("btnValidateChoice");
+  valBtn.disabled = false;
+  valBtn.textContent = "Valider ma réponse (Entrée) →";
+}
+
+function confirmSelectedChoice() {
+  if (phase !== "deciding" || !window._pendingChoiceKey) return;
+  const step = STEPS[STATE.stepIdx];
+  if (!step || STATE.answers[step.id]) return;
+
+  const key = window._pendingChoiceKey;
+  window._pendingChoiceKey = null;
+  stopActiveTimers();
+  phase = "answered";
+
+  document.getElementById("btnValidateChoice").classList.add("hidden");
+  const selectedBtn = document.querySelector(`#chChoices .choice-card[data-key="${key}"]`) || document.getElementById("btnValidateChoice");
+  document.querySelectorAll("#chChoices .choice-card").forEach(btn => btn.classList.remove("is-selected"));
+
+  const chosenObj = step.choices.find(c => c.k === key);
+  const isOk = !!chosenObj?.ok;
+  const bonusRatio = phaseTotalMs > 0 ? Math.max(0, Math.min(1, phaseRemainingMs / phaseTotalMs)) : 0;
+  const speedBonus = isOk ? Math.round(bonusRatio * 30) : 0;
+
+  const rec = {
+    pickedKey: key,
+    ok: isOk,
+    timedOut: false,
+    readMs: window._lastComputedReadMs || null,
+    order: step._currentOrder || step.choices.map(c => c.k)
+  };
+  STATE.answers[step.id] = rec;
+  maybeSendPosteCheckpoint(false);
+
+  if (isOk) {
+    addXp(50, speedBonus, `${step.stepLabel} réussi`, selectedBtn);
+  } else {
+    registerMistake("Piège de vocabulaire ou de sécurité — lis bien la nuance ci-dessous.", selectedBtn);
+  }
+
+  applyAnsweredVisuals(step, rec);
+  updateTimerDisplayAnswered(rec);
+  document.getElementById("btnNextStep").classList.remove("hidden");
+}
+
+function applyAnsweredVisuals(step, rec) {
+  const cards = document.querySelectorAll("#chChoices .choice-card");
+  cards.forEach(btn => {
+    btn.disabled = true;
+    const k = btn.getAttribute("data-key");
+    const cObj = step.choices.find(c => c.k === k);
+    if (cObj?.ok) {
+      btn.classList.add("is-correct");
+    } else if (k === rec.pickedKey) {
+      btn.classList.add("is-wrong");
+    } else {
+      btn.classList.add("is-muted");
+    }
+  });
+
+  const fbBox = document.getElementById("chFeedback");
+  const goodObj = step.choices.find(c => c.ok);
+  const pickedObj = step.choices.find(c => c.k === rec.pickedKey);
+
+  const courseRefHtml = window.ARWCourseCatalog
+    ? window.ARWCourseCatalog.renderCourseRefHtml(window.ARWCourseCatalog.getPosteRef(step.id))
+    : "";
+
+  fbBox.classList.remove("hidden");
+  if (rec.ok) {
+    fbBox.className = "feedback-box ok";
+    fbBox.innerHTML = `<div class="fb-title">&#x2713; Excellente analyse !</div><div>${goodObj.fb}</div>${courseRefHtml}`;
+  } else if (rec.timedOut) {
+    fbBox.className = "feedback-box err";
+    fbBox.innerHTML = `<div class="fb-title">&#x23F1; Temps écoulé &mdash; Retiens le bon repère :</div><div>${goodObj.fb}</div>${courseRefHtml}`;
+  } else {
+    fbBox.className = "feedback-box err";
+    fbBox.innerHTML = `
+      <div class="fb-title">&#x26A0; Pourquoi cette proposition était un piège :</div>
+      <div style="margin-bottom:6px;">${pickedObj ? pickedObj.fb : ""}</div>
+      <div style="padding-top:6px; border-top:1px solid rgba(220,38,38,0.2); color:var(--text);"><strong>Ce qu'il fallait retenir :</strong> ${goodObj.fb}</div>
+      ${courseRefHtml}
+    `;
+  }
+
+  const nextBtn = document.getElementById("btnNextStep");
+  nextBtn.textContent = (STATE.stepIdx < STEPS.length - 1)
+    ? "Continuer vers l'étape suivante →"
+    : "Voir mon Bilan →";
+}
+
+function goNextStep() {
+  playSfx("click");
+  if (STATE.stepIdx < STEPS.length - 1) {
+    STATE.stepIdx++;
+    renderCurrentStep();
+  } else {
+    showBilanView();
+  }
+}
+
+/* ===================== ÉTAPE FORGE DU MOT DE PASSE ===================== */
+function updateForge() {
+  const pw = document.getElementById("inpPw").value;
+  const low = pw.toLowerCase();
+  const cLen = pw.length >= 12;
+  const cUp = /[A-Z]/.test(pw);
+  const cLow = /[a-z]/.test(pw);
+  const cNum = /[0-9]/.test(pw);
+  const cSym = /[^A-Za-z0-9]/.test(pw);
+  const cNoP = pw.length > 0 && !/(sam|dupont|2014|waremme|azerty|qwerty|1234|motdepasse|password)/.test(low);
+
+  document.getElementById("fLen").classList.toggle("ok", cLen);
+  document.getElementById("fLen").textContent = cLen
+    ? `✓ ${pw.length} caractères (seuil belge de 12+ atteint)`
+    : `Longueur actuelle : ${pw.length} / 12 caractères visés`;
+  document.getElementById("fUp").classList.toggle("ok", cUp);
+  document.getElementById("fLow").classList.toggle("ok", cLow);
+  document.getElementById("fNum").classList.toggle("ok", cNum);
+  document.getElementById("fSym").classList.toggle("ok", cSym);
+  document.getElementById("fNoP").classList.toggle("ok", cNoP);
+
+  let pool = (cLow ? 26 : 0) + (cUp ? 26 : 0) + (cNum ? 10 : 0) + (cSym ? 32 : 0);
+  const entropy = pw.length > 0 && pool > 0 ? pw.length * Math.log2(pool) : 0;
+  const effective = cNoP ? entropy : Math.min(entropy, 22);
+  let pct = Math.min(100, Math.round((effective / 78) * 100));
+  let timeTxt = "instantané", status = "Vulnérable", col = "#dc2626", fill = "#fef2f2",
+      mark = "M23 23 L41 41 M41 23 L23 41", botMsg = "En attente d'un mot de passe à tester...";
+
+  const allOk = cLen && cUp && cLow && cNum && cSym && cNoP;
+  if (allOk && effective >= 72) {
+    pct = 100; timeTxt = "plus de 500 ans !"; status = "Forteresse validée ✓"; col = "#16a34a"; fill = "#ecfdf5";
+    mark = "M20 33 L29 42 L45 23";
+    botMsg = "ÉCHEC DU ROBOT PIRATE — Combinaison trop complexe, attaque abandonnée !";
+  } else if (effective >= 52) {
+    timeTxt = "quelques mois"; status = "Presque solide"; col = "#d97706"; fill = "#fffbeb";
+    mark = "M32 20 V35 M32 42 V44";
+    botMsg = "Résistance moyenne — Complète les critères manquants ci-dessous.";
+  } else if (pw.length > 0) {
+    timeTxt = "moins d'une seconde"; status = "Trop faible"; col = "#dc2626"; fill = "#fef2f2";
+    botMsg = !cNoP ? "PIRATAGE INSTANTANÉ — Contient une info de Sam ou une suite connue !" : "PIRATAGE INSTANTANÉ — Code cassé par force brute !";
+  }
+
+  document.getElementById("forgeShieldPath").setAttribute("fill", fill);
+  document.getElementById("forgeShieldPath").setAttribute("stroke", col);
+  document.getElementById("forgeShieldMark").setAttribute("d", mark);
+  document.getElementById("forgeShieldMark").setAttribute("stroke", col);
+  document.getElementById("botConsole").textContent = "> BOT-CRACKER v4 (10 milliards d'essais/s) : " + botMsg;
+  const bar = document.getElementById("crackBar");
+  bar.style.width = Math.max(4, pct) + "%";
+  bar.style.background = col;
+  document.getElementById("crackTime").textContent = "Temps de piratage estimé : " + timeTxt;
+  const st = document.getElementById("crackStatus");
+  st.textContent = status;
+  st.style.color = col;
+
+  if (allOk) {
+    STATE.pwOk = true;
+    if (!STATE.pwAwarded) {
+      STATE.pwAwarded = true;
+      addXp(80, 0, "Mot de passe Forteresse forgé !", document.getElementById("inpPw"));
+    }
+  }
+  const forgeRefBox = document.getElementById("forgeCourseRef");
+  if (forgeRefBox) {
+    if (STATE.pwOk && window.ARWCourseCatalog) {
+      forgeRefBox.innerHTML = window.ARWCourseCatalog.renderCourseRefHtml(
+        window.ARWCourseCatalog.getPosteRef("n1_forge")
+      );
+      forgeRefBox.classList.remove("hidden");
+    } else {
+      forgeRefBox.innerHTML = "";
+      forgeRefBox.classList.add("hidden");
+    }
+  }
+  syncChrome(false);
+}
+
+function goNextAfterForge() {
+  if (!STATE.pwOk) {
+    showToast("Valide d'abord les 6 critères du mot de passe fictif avant de passer au Radar Web !");
+    playSfx("err");
+    document.getElementById("inpPw").focus();
+    return;
+  }
+  STATE.stepIdx++;
+  playSfx("click");
+  renderCurrentStep();
+}
+
+/* ===================== DÉBRIEFING FINAL & BILAN ===================== */
+function finishMission() {
+  const txt = document.getElementById("txtJustif").value.trim();
+  const fb = document.getElementById("fbJustif");
+  if (txt.length < 18) {
+    fb.className = "feedback-box err";
+    fb.classList.remove("hidden");
+    fb.textContent = "Rédige au moins une phrase complète avec tes propres mots pour expliquer le piège du cadenas.";
+    playSfx("err");
+    return;
+  }
+  fb.classList.add("hidden");
+  if (STATE.justif && STATE.justif !== txt) {
+    STATE.reportSaved = false;
+    STATE.savedReportName = "";
+  }
+  STATE.justif = txt;
+  if (!STATE.completed) {
+    STATE.completed = true;
+    addXp(100, 0, "Opération complète terminée !", document.getElementById("txtJustif"));
+    playSfx("win");
+    launchConfetti();
+  }
+  showBilanView();
+}
+
+function computeCriteria() {
+  // C1 (/7) : n1_2b (.png/.svg), n1_3 (13 ans & image), n1_5a (PEGI 3 & Achats), n1_5b (Surveillance parentale), n2_2 (HTTP), n2_3 (jedecide.be), n2_5 (fuite MDP)
+  const c1Ids = ["n1_2b", "n1_3", "n1_5a", "n1_5b", "n2_2", "n2_3", "n2_5"];
+  const c1 = c1Ids.filter(id => STATE.answers[id]?.ok).length;
+  const c1Max = c1Ids.length;
+
+  // C2* (/9) : n1_1 (profil), n1_2a (avatar), n1_4 (GPS/micro), pwOk (Forge), n3_1..n3_5 (5 postes partagés)
+  const c2Ids = ["n1_1", "n1_2a", "n1_4", "n3_1", "n3_2", "n3_3", "n3_4", "n3_5"];
+  const c2 = c2Ids.filter(id => STATE.answers[id]?.ok).length + (STATE.pwOk ? 1 : 0);
+  const c2Max = c2Ids.length + 1;
+
+  // C3* (/6) : n2_1 (sous-domaine phishing), n2_4 (.exe phishing), n4_1 (103), n4_2a (cybermanipulation), n4_2b (116 000), n4_3 (cyberdépendance)
+  const c3Ids = ["n2_1", "n2_4", "n4_1", "n4_2a", "n4_2b", "n4_3"];
+  const c3 = c3Ids.filter(id => STATE.answers[id]?.ok).length;
+  const c3Max = c3Ids.length;
+
+  // C4 (/2) : justification écrite
+  const jLow = (STATE.justif || "").toLowerCase();
+  const c4 = !STATE.justif ? 0 : (/(chiff|trajet|envelop|faux|phish|hamec|arnaq|domaine|adresse|pirat|propri)/.test(jLow) ? 2 : 1);
+  const c4Max = 2;
+
+  const total = c1 + c2 + c3 + c4; // /24
+  const totalMax = c1Max + c2Max + c3Max + c4Max;
+  let degre = "C";
+  if (c2 >= 8 && c3 >= 5 && c1 >= 6 && c4 >= 2) degre = "A";
+  else if (c2 >= 6 && c3 >= 4 && total >= 15) degre = "B";
+  else if (total >= 10) degre = "C";
+  else degre = "D";
+
+  let rank = "Apprenti Défenseur";
+  if (degre === "A" && STATE.mistakes <= 2) rank = "Légende Cyber-Défense";
+  else if (degre === "A") rank = "Gardien Élite (Or)";
+  else if (degre === "B") rank = "Agent Confirmé (Argent)";
+
+  return { c1, c1Max, c2, c2Max, c3, c3Max, c4, c4Max, total, totalMax, degre, rank };
+}
+
+function showBilanView() {
+  if (window.ARWPassport && !syncIdentityFromActivePassport()) return;
+  stopActiveTimers();
+  phase = "idle";
+  hideAllStageViews();
+  document.getElementById("viewBilan").classList.remove("hidden");
+  [1, 2, 3, 4].forEach(l => document.getElementById("pillL" + l).classList.remove("active"));
+  const bPill = document.getElementById("pillBilan");
+  bPill.disabled = false;
+  bPill.classList.add("active");
+
+  const r = computeCriteria();
+  const badgeCount = Object.values(STATE.badges).filter(Boolean).length;
+  document.getElementById("bilanIdentity").textContent = `${STATE.prenom} ${STATE.nom} — Classe ${STATE.classe}`;
+  document.getElementById("bilanXpLine").textContent = `${STATE.xp} XP  ·  Combo max : ×${STATE.maxCombo}  ·  Badges : ${badgeCount}/5  ·  Score : ${r.total} / ${r.totalMax}`;
+  document.getElementById("bilanRank").textContent = r.rank;
+  document.getElementById("bilanDegre").textContent = `Repère formatif indicatif : ${r.degre}`;
+  document.getElementById("bilanTable").innerHTML = `
+    <tr><td><strong>Repérage des notions</strong> (.png/.svg, loi 13 ans, PEGI, HTTP/HTTPS, fuites)</td><td><strong>${r.c1} / ${r.c1Max}</strong></td><td>${r.c1 >= 6 ? "Très solide" : (r.c1 >= 4 ? "En bonne voie" : "Relire la synthèse")}</td></tr>
+    <tr><td><strong>Protection &amp; Poste partagé</strong> (Profil privé, avatar, MDP 12+, cookies, 02_Mission, Ctrl+X)</td><td><strong>${r.c2} / ${r.c2Max}</strong></td><td>${r.c2 >= 8 ? "Maîtrisé" : (r.c2 >= 6 ? "Conforme" : "À consolider")}</td></tr>
+    <tr><td><strong>Réaction aux cyber-risques</strong> (Sous-domaines, .exe, Safeonweb, 103, 116 000)</td><td><strong>${r.c3} / ${r.c3Max}</strong></td><td>${r.c3 >= 5 ? "Excellents réflexes" : (r.c3 >= 4 ? "Bons réflexes" : "À retravailler")}</td></tr>
+    <tr><td><strong>Justification personnelle</strong> (Piège du cadenas HTTPS avec tes propres mots)</td><td><strong>${r.c4} / ${r.c4Max}</strong></td><td>Relecture par M. Duchateau</td></tr>
+  `;
+
+  const reviewBox = document.getElementById("bilanCourseReview");
+  if (reviewBox && window.ARWCourseCatalog) {
+    const missedQcms = STEPS.filter(s => !s.type && STATE.answers[s.id] && !STATE.answers[s.id].ok);
+    const debriefRefHtml = window.ARWCourseCatalog.renderCourseRefHtml(
+      window.ARWCourseCatalog.getPosteRef("n4_debrief")
+    );
+    const missedHtml = missedQcms.map(s => `
+      <div class="bilan-missed-item">
+        <div class="bilan-missed-q">${s.stepLabel} &mdash; ${s.prompt}</div>
+        ${window.ARWCourseCatalog.renderCourseRefHtml(window.ARWCourseCatalog.getPosteRef(s.id))}
+      </div>
+    `).join("");
+    const sumLabel = missedQcms.length > 0
+      ? `Revoir mes erreurs et les extraits du cours (${missedQcms.length} notion${missedQcms.length > 1 ? "s" : ""} à consolider + repère HTTPS)`
+      : `Voir le repère du cours sur le cadenas HTTPS (zéro erreur QCM — bravo !)`;
+    reviewBox.innerHTML = `
+      <details class="bilan-course-details">
+        <summary>${sumLabel}</summary>
+        <div class="bilan-missed-item">
+          <div class="bilan-missed-q">Justification finale &mdash; Le piège du cadenas fermé HTTPS</div>
+          ${debriefRefHtml}
+        </div>
+        ${missedHtml}
+      </details>
+    `;
+  }
+
+  syncBilanSaveUi();
+  maybeSendPosteCheckpoint(true);
+}
+
+function maybeSendPosteCheckpoint(forceSend) {
+  if (!window.ARWPassport || !window.ARWPassport.getUser() || !STATE.started) return;
+  const ansEntries = Object.entries(STATE.answers || {});
+  if (!forceSend && (ansEntries.length === 0 || ansEntries.length % 3 !== 0)) return;
+
+  const r = computeCriteria();
+  const maxScore = r.totalMax;
+  const pct = Math.round((r.total / maxScore) * 100);
+  const readSamples = ansEntries
+    .map(([, v]) => v && typeof v.readMs === "number" ? v.readMs : null)
+    .filter(v => v !== null);
+  const avgReadMs = readSamples.length > 0
+    ? Math.round(readSamples.reduce((a, b) => a + b, 0) / readSamples.length)
+    : null;
+  const rushedStepsCount = readSamples.filter(ms => ms < 2200).length;
+  const missedSteps = STEPS
+    .filter(s => !s.type && STATE.answers[s.id] && !STATE.answers[s.id].ok)
+    .map(s => ({ id: s.id, label: s.stepLabel, prompt: s.prompt }));
+
+  const rushPenalty = Math.min(30, rushedStepsCount * 4);
+  const rigorScore = Math.max(0, Math.min(100, pct - rushPenalty + (avgReadMs && avgReadMs >= 3500 ? 6 : 0)));
+  const durationSec = STATE.startedAtMs
+    ? Math.max(5, Math.round((Date.now() - STATE.startedAtMs) / 1000))
+    : ansEntries.length * 18;
+
+  if (!STATE.attemptId) {
+    STATE.attemptId = "pc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+
+  window.ARWPassport.recordActivity({
+    attemptId: STATE.attemptId,
+    gameId: "poste_contamine",
+    completed: Boolean(STATE.completed),
+    score: r.total,
+    maxScore,
+    pct,
+    durationSec,
+    rigorScore,
+    avgReadMs,
+    mistakes: STATE.mistakes || 0,
+    maxCombo: STATE.maxCombo || 1,
+    writtenAnswer: STATE.justif || null,
+    details: {
+      c1: r.c1,
+      c2: r.c2,
+      c3: r.c3,
+      c4: r.c4,
+      degre: r.degre,
+      rank: r.rank,
+      xp: STATE.xp,
+      pwOk: Boolean(STATE.pwOk),
+      answeredCount: ansEntries.length,
+      rushedStepsCount,
+      missedSteps
+    }
+  });
+}
+
+/* ===================== LEXIQUE AVEC PAUSE DU CHRONO ===================== */
+function toggleLexique(show) {
+  playSfx("click");
+  if (show && !pausedByLexique) {
+    window._lexiqueOpenedAt = performance.now();
+  } else if (!show && pausedByLexique && window._lexiqueOpenedAt) {
+    window._lexiqueAccumMs = (window._lexiqueAccumMs || 0) + (performance.now() - window._lexiqueOpenedAt);
+    window._lexiqueOpenedAt = 0;
+  }
+  pausedByLexique = !!show;
+  document.getElementById("lexOverlay").classList.toggle("hidden", !show);
+  if (show) {
+    const inp = document.getElementById("lexSearch");
+    inp.value = "";
+    filterLexique("");
+    setTimeout(() => inp.focus(), 50);
+  }
+}
+
+function filterLexique(q) {
+  const needle = (q || "").trim().toLowerCase();
+  document.querySelectorAll("#lexList .lex-row").forEach(row => {
+    row.classList.toggle("hidden", needle.length > 0 && !row.textContent.toLowerCase().includes(needle));
+  });
+}
+
+/* ===================== RACCOURCI CLAVIER ENTRÉE (AFFICHER LES RÉPONSES & DÉFI SUIVANT) ===================== */
+document.addEventListener("keydown", (e) => {
+  if (!document.getElementById("lexOverlay").classList.contains("hidden")) {
+    if (e.key === "Escape") toggleLexique(false);
+    return;
+  }
+  if (e.repeat) return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+  if (e.key === "Enter" && !document.getElementById("viewChallenge").classList.contains("hidden")) {
+    if (phase === "reading") {
+      e.preventDefault();
+      revealChoices();
+    } else if (phase === "deciding" && window._pendingChoiceKey) {
+      e.preventDefault();
+      confirmSelectedChoice();
+    } else if (phase === "answered") {
+      const nextBtn = document.getElementById("btnNextStep");
+      if (nextBtn && !nextBtn.classList.contains("hidden")) {
+        e.preventDefault();
+        goNextStep();
+      }
+    }
+  }
+});
+
+/* ===================== CONFETTIS, SAUVEGARDE (.JSON) & RAPPORT (.TXT) ===================== */
+function launchConfetti() {
+  const cv = document.getElementById("confettiCanvas");
+  cv.classList.remove("hidden");
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const ctx = cv.getContext("2d");
+  const cols = ["#0284c7", "#16a34a", "#d97706", "#7c3aed", "#0d9488"];
+  const parts = Array.from({ length: 85 }, () => ({
+    x: Math.random() * cv.width, y: -20 - Math.random() * 150,
+    vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4,
+    sz: 6 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  let frames = 0;
+  function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.sz, p.sz * 0.6); });
+    if (++frames < 125) requestAnimationFrame(tick);
+    else cv.classList.add("hidden");
+  }
+  tick();
+}
+
+function slug(s) {
+  return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "").toLowerCase() || "eleve";
+}
+function cleanPascalPart(s, fallback) {
+  const clean = (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, " ").trim();
+  if (!clean) return fallback;
+  return clean.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join("");
+}
+function expectedStudentFolderName() {
+  const rawNom = (STATE.nom || "").replace(/[^a-zA-ZÀ-ÿ]/g, "");
+  const nomPart = rawNom.length >= 2 ? cleanPascalPart(STATE.nom, "TonNom") : "TonNom";
+  const prePart = cleanPascalPart(STATE.prenom, "TonPrenom");
+  return `CT_Numerique-${nomPart}_${prePart}`;
+}
+function supportsFolderPicker() {
+  return typeof window.showSaveFilePicker === "function" && window.isSecureContext;
+}
+function computeHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "ARW-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
+}
+function downloadFileFallback(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+async function saveFileWithFolderPicker(suggestedName, content, mime, kind) {
+  if (supportsFolderPicker()) {
+    try {
+      const isJson = kind === "json";
+      const handle = await window.showSaveFilePicker({
+        id: "arw_mission_cyber",
+        startIn: "documents",
+        suggestedName,
+        types: [
+          isJson
+            ? { description: "Sauvegarde Poste Contaminé (.json)", accept: { "application/json": [".json"] } }
+            : { description: "Rapport Poste Contaminé (.txt)", accept: { "text/plain": [".txt"] } }
+        ]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+      return { ok: true, method: "picker", fileName: handle.name || suggestedName };
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        return { ok: false, aborted: true };
+      }
+      // Si le navigateur bloque l'API locale, basculer proprement sur le téléchargement classique
+    }
+  }
+  downloadFileFallback(suggestedName, content, mime);
+  return { ok: true, method: "download", fileName: suggestedName };
+}
+
+function syncBilanSaveUi() {
+  const folder = expectedStudentFolderName();
+  const chip1 = document.getElementById("bilanStudentFolderChip");
+  const chip2 = document.getElementById("msDlgStudentFolder");
+  if (chip1) chip1.textContent = folder;
+  if (chip2) chip2.textContent = folder;
+
+  const card = document.getElementById("bilanMandatoryCard");
+  const badge = document.getElementById("bilanSaveBadge");
+  const title = document.getElementById("bilanSaveTitle");
+  const desc = document.getElementById("bilanSaveDesc");
+  const saveBtn = document.getElementById("btnSaveReportBilan");
+  const subnote = document.getElementById("bilanSaveSubnote");
+  const quitBtn = document.getElementById("btnQuitBilan");
+  if (!card || !quitBtn) return;
+
+  const hasPicker = supportsFolderPicker();
+  if (STATE.reportSaved) {
+    card.classList.add("saved");
+    badge.textContent = "✓ Rapport enregistré sur l'ordinateur";
+    title.textContent = `Bravo ! Ton rapport « ${STATE.savedReportName || "rapport.txt"} » est bien enregistré`;
+    desc.innerHTML = STATE.savedViaPicker
+      ? `Vérifie bien que tu l'as placé dans <strong>Documents &rarr; ${folder} &rarr; 02_Mission-Cybersecurite</strong>. Si tu t'es trompé de dossier, tu peux cliquer ci-dessous pour l'enregistrer au bon endroit.`
+      : `Ton navigateur l'a enregistré dans <strong>Téléchargements</strong> : déplace-le maintenant vers <strong>Documents &rarr; ${folder} &rarr; 02_Mission-Cybersecurite</strong> avec <strong>Ctrl + X</strong> puis <strong>Ctrl + V</strong>.`;
+    saveBtn.textContent = "Enregistrer une copie dans un autre dossier…";
+    subnote.textContent = "✓ Sortie déverrouillée : tu peux maintenant quitter la session ou retourner au portail.";
+    quitBtn.disabled = false;
+    quitBtn.textContent = "✓ Quitter et remettre l'écran à zéro";
+  } else {
+    card.classList.remove("saved");
+    badge.textContent = "Étape obligatoire avant de quitter";
+    title.textContent = "Enregistre maintenant ton rapport (.txt) dans ton dossier";
+    desc.innerHTML = hasPicker
+      ? `Clique sur le bouton vert ci-dessous : une fenêtre Windows va s'ouvrir directement dans <strong>Documents</strong>. Ouvre tes dossiers pour enregistrer ton fichier ici :`
+      : `Clique sur le bouton vert ci-dessous pour enregistrer ton rapport (.txt), puis range-le dans ce dossier :`;
+    saveBtn.textContent = hasPicker
+      ? "Choisir le dossier et enregistrer mon rapport (.txt)"
+      : "Enregistrer mon rapport (.txt)";
+    subnote.textContent = "Tant que ton rapport (.txt) n'est pas enregistré sur l'ordinateur, la sortie est verrouillée pour éviter toute perte de ton travail.";
+    quitBtn.disabled = true;
+    quitBtn.textContent = "Enregistre d'abord ton rapport (.txt) pour quitter";
+  }
+}
+
+async function downloadSaveJson() {
+  if (!STATE.started) return false;
+  if (window.ARWPassport && !syncIdentityFromActivePassport()) return false;
+  const payload = { version: "ARW-CyberOps-v4-Sequential", savedAt: new Date().toISOString(), state: STATE };
+  const suggested = `poste_contamine_${slug(STATE.nom)}_${slug(STATE.prenom)}.json`;
+  const res = await saveFileWithFolderPicker(suggested, JSON.stringify(payload, null, 2), "application/json;charset=utf-8", "json");
+  if (!res.ok) {
+    showToast("Enregistrement annulé : ta sauvegarde (.json) n'a pas encore été enregistrée.");
+    return false;
+  }
+  STATE.jsonSaved = true;
+  showToast(res.method === "picker"
+    ? `Sauvegarde « ${res.fileName} » enregistrée dans le dossier choisi !`
+    : "Sauvegarde .json téléchargée ! Range-la dans 02_Mission-Cybersecurite.");
+  return true;
+}
+
+function importSaveJson(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const msg = document.getElementById("msgImport");
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.state || !data.state.prenom) throw new Error("Invalide");
+      Object.assign(STATE, data.state);
+      STATE.answers = data.state.answers || {};
+      STATE.badges = Object.assign({ priv: false, pw: false, radar: false, desk: false, urg: false }, data.state.badges || {});
+      if (window.ARWPassport && window.ARWPassport.getUser()) {
+        const u = window.ARWPassport.getUser();
+        if (data.state.ownerUserId && data.state.ownerUserId !== u.id) {
+          throw new Error("AutreEleve");
+        }
+        const parts = window.ARWPassport.splitDisplayParts();
+        STATE.ownerUserId = u.id;
+        STATE.prenom = parts.firstName;
+        STATE.nom = parts.lastName || "";
+        STATE.classe = parts.className;
+      }
+      // À la réouverture sur un poste, toujours redemander l'enregistrement du rapport final (.txt)
+      STATE.reportSaved = false;
+      STATE.savedReportName = "";
+      STATE.jsonSaved = true;
+      buildShuffledSteps(data.state.stepOrder || BASE_STEPS.map(s => s.id));
+      STATE.started = true;
+      unlockSessionChrome();
+      if (STATE.completed) showBilanView();
+      else renderCurrentStep();
+      showToast(`Session restaurée pour ${STATE.prenom} ${STATE.nom} (${STATE.xp} XP)`);
+    } catch (e) {
+      msg.className = "feedback-box err";
+      msg.classList.remove("hidden");
+      msg.textContent = (e && e.message === "AutreEleve")
+        ? "Cette sauvegarde (.json) appartient à un autre élève. Connecte-toi avec ton propre compte."
+        : "Ce fichier n'est pas une sauvegarde valide de Poste Contaminé.";
+    }
+  };
+  reader.readAsText(f, "UTF-8");
+}
+
+async function downloadReportTxt() {
+  if (window.ARWPassport && !syncIdentityFromActivePassport()) return false;
+  const r = computeCriteria();
+  const now = new Date().toLocaleString("fr-BE");
+  const sig = computeHash(`${STATE.nom}|${STATE.prenom}|${STATE.classe}|${r.c1}|${r.c2}|${r.c3}|${r.c4}|${STATE.xp}`);
+  const badgesList = Object.entries(STATE.badges).filter(([, v]) => v).map(([k]) => k).join(", ") || "aucun";
+  const lines = [
+    "================================================================",
+    "ATHENEE ROYAL DE WAREMME - FMTTN (Formation Numerique)",
+    "RAPPORT MISSION POSTE CONTAMINE - UNITE SECURITE (V4)",
+    "================================================================",
+    `Eleve      : ${STATE.nom.toUpperCase()} ${STATE.prenom}`,
+    `Classe     : ${STATE.classe}`,
+    `Date       : ${now}`,
+    `Rang       : ${r.rank} (${STATE.xp} XP, Combo max x${STATE.maxCombo}, Erreurs: ${STATE.mistakes})`,
+    `Badges     : ${badgesList}`,
+    `Code ctrl  : ${sig}`,
+    "",
+    "--- RESULTATS PAR CRITERE (UNITE SECURITE) ---",
+    `Critere 1  (Notions .png/.svg, 13 ans, PEGI, HTTP, fuites) : ${r.c1} / ${r.c1Max}`,
+    `Critere 2* (Profil, avatar, MDP 12+, cookies, 02_Mission)  : ${r.c2} / ${r.c2Max}`,
+    `Critere 3* (Sous-domaines, .exe, Safeonweb, 103, 116 000)  : ${r.c3} / ${r.c3Max}`,
+    `Critere 4  (Justification piege cadenas HTTPS - a relire)  : ${r.c4} / ${r.c4Max}`,
+    `SCORE GLOBAL : ${r.total} / ${r.totalMax}  -->  Degre formatif indicatif : ${r.degre}`,
+    "",
+    "--- JUSTIFICATION DE L'ELEVE (PIEGE DU CADENAS HTTPS) ---",
+    STATE.justif || "(Aucune reponse)",
+    "================================================================"
+  ];
+  const suggested = `rapport_poste_contamine_${slug(STATE.nom)}_${slug(STATE.prenom)}.txt`;
+  const res = await saveFileWithFolderPicker(suggested, lines.join("\r\n"), "text/plain;charset=utf-8", "txt");
+  if (!res.ok) {
+    playSfx("err");
+    showToast("Tu as cliqué sur Annuler : choisis ton dossier 02_Mission-Cybersecurite et clique sur Enregistrer !");
+    return false;
+  }
+  STATE.reportSaved = true;
+  STATE.savedReportName = res.fileName;
+  STATE.savedViaPicker = res.method === "picker";
+  playSfx("ok", 3);
+  syncBilanSaveUi();
+  showToast(res.method === "picker"
+    ? `✓ Rapport « ${res.fileName} » enregistré dans le dossier choisi !`
+    : "Rapport .txt enregistré ! Déplace-le dans 02_Mission-Cybersecurite avec Ctrl+X / Ctrl+V.");
+  return true;
+}
+
+function openMustSaveDialog(mode, onSavedDone, allowNewStudentWipe) {
+  pendingExitCallback = onSavedDone || null;
+  syncBilanSaveUi();
+  const dlg = document.getElementById("mustSaveDialog");
+  const badge = document.getElementById("msDlgBadge");
+  const title = document.getElementById("msDlgTitle");
+  const desc = document.getElementById("msDlgDesc");
+  const alertBox = document.getElementById("msDlgAlert");
+  const newStudentBtn = document.getElementById("msDlgNewStudentBtn");
+  const forceBtn = document.getElementById("msDlgForceQuitBtn");
+  const primaryBtn = document.getElementById("msDlgPrimaryBtn");
+  alertBox.classList.add("hidden");
+  newStudentBtn.classList.toggle("hidden", !allowNewStudentWipe);
+
+  if (mode === "completed_report") {
+    dlg.dataset.mode = "completed_report";
+    badge.textContent = "Enregistrement obligatoire";
+    title.textContent = `Rapport (.txt) de ${STATE.prenom} ${STATE.nom} non enregistré !`;
+    desc.textContent = supportsFolderPicker()
+      ? "La mission est terminée, mais le rapport n'est pas encore enregistré sur l'ordinateur. Clique sur le bouton vert pour ouvrir Documents et l'enregistrer dans :"
+      : "La mission est terminée, mais le rapport n'est pas encore enregistré. Enregistre-le maintenant puis range-le dans :";
+    forceBtn.classList.add("hidden");
+    primaryBtn.textContent = supportsFolderPicker()
+      ? "Choisir le dossier et enregistrer (.txt) →"
+      : "Enregistrer mon rapport (.txt) →";
+  } else {
+    dlg.dataset.mode = "midgame_json";
+    badge.textContent = "Mission en cours";
+    title.textContent = `Sauvegarder la partie de ${STATE.prenom} ${STATE.nom} (.json) ?`;
+    desc.textContent = "Si le cours est terminé, enregistre ta sauvegarde (.json) dans ton dossier personnel pour reprendre exactement à cette étape la prochaine fois :";
+    forceBtn.classList.remove("hidden");
+    primaryBtn.textContent = supportsFolderPicker()
+      ? "Choisir le dossier et sauvegarder (.json) →"
+      : "Sauvegarder ma partie (.json) →";
+  }
+
+  if (!dlg.open) dlg.showModal();
+}
+
+function confirmNewStudentSwitch() {
+  if (!confirm(`Attention : la partie en cours de ${STATE.prenom} ${STATE.nom} va être effacée sans être enregistrée afin de connecter un nouvel élève. Continuer ?`)) {
+    return;
+  }
+  const nextAction = pendingExitCallback;
+  wipeSessionForAccountChange();
+  if (typeof nextAction === "function") {
+    allowUnguardedUnload = true;
+    nextAction();
+  }
+}
+
+function closeMustSaveDialog() {
+  const dlg = document.getElementById("mustSaveDialog");
+  if (dlg && dlg.open) dlg.close();
+  pendingExitCallback = null;
+}
+document.getElementById("mustSaveDialog").addEventListener("cancel", () => {
+  pendingExitCallback = null;
+});
+
+async function handleMustSavePrimaryAction() {
+  const dlg = document.getElementById("mustSaveDialog");
+  const alertBox = document.getElementById("msDlgAlert");
+  const mode = dlg ? dlg.dataset.mode : "completed_report";
+  const ok = mode === "completed_report"
+    ? await downloadReportTxt()
+    : await downloadSaveJson();
+
+  if (!ok) {
+    alertBox.textContent = "La fenêtre d'enregistrement a été annulée : choisis bien ton sous-dossier 02_Mission-Cybersecurite et clique sur « Enregistrer ».";
+    alertBox.classList.remove("hidden");
+    return;
+  }
+
+  const nextAction = pendingExitCallback;
+  closeMustSaveDialog();
+  if (typeof nextAction === "function") {
+    allowUnguardedUnload = true;
+    nextAction();
+  }
+}
+
+function confirmForceMidgameExit() {
+  const dlg = document.getElementById("mustSaveDialog");
+  if (dlg && dlg.dataset.mode === "completed_report") return;
+  const nextAction = pendingExitCallback;
+  closeMustSaveDialog();
+  if (typeof nextAction === "function") {
+    allowUnguardedUnload = true;
+    nextAction();
+  }
+}
+
+function guardExitOrRun(actionFn) {
+  if (!STATE.started) {
+    allowUnguardedUnload = true;
+    actionFn();
+    return false;
+  }
+  if (STATE.completed && !STATE.reportSaved) {
+    playSfx("err");
+    openMustSaveDialog("completed_report", actionFn);
+    return false;
+  }
+  if (!STATE.completed && !STATE.jsonSaved) {
+    openMustSaveDialog("midgame_json", actionFn);
+    return false;
+  }
+  allowUnguardedUnload = true;
+  actionFn();
+  return true;
+}
+
+function handlePortalReturn(ev) {
+  const goPortal = () => {
+    if (window.ARWPassport && window.ARWPassport.markInternalNavigation) {
+      window.ARWPassport.markInternalNavigation();
+    }
+    window.location.href = "index.html";
+  };
+  if (!STATE.started) {
+    if (window.ARWPassport && window.ARWPassport.markInternalNavigation) {
+      window.ARWPassport.markInternalNavigation();
+    }
+    return true;
+  }
+  if (STATE.completed && !STATE.reportSaved) {
+    if (ev) ev.preventDefault();
+    playSfx("err");
+    openMustSaveDialog("completed_report", goPortal);
+    return false;
+  }
+  if (!STATE.completed && !STATE.jsonSaved) {
+    if (ev) ev.preventDefault();
+    openMustSaveDialog("midgame_json", goPortal);
+    return false;
+  }
+  if (window.ARWPassport && window.ARWPassport.markInternalNavigation) {
+    window.ARWPassport.markInternalNavigation();
+  }
+  allowUnguardedUnload = true;
+  return true;
+}
+
+function resetSession() {
+  if (STATE.completed && !STATE.reportSaved) {
+    playSfx("err");
+    openMustSaveDialog("completed_report", () => { location.reload(); });
+    return;
+  }
+  if (STATE.started && !STATE.completed && !STATE.jsonSaved) {
+    openMustSaveDialog("midgame_json", () => { location.reload(); });
+    return;
+  }
+  if (!confirm("Fermer cette session et remettre l'écran à zéro pour l'élève suivant ?")) return;
+  allowUnguardedUnload = true;
+  location.reload();
+}
+
+window.addEventListener("beforeunload", (e) => {
+  if (allowUnguardedUnload || !STATE.started) return;
+  const needsProtection = STATE.completed ? !STATE.reportSaved : !STATE.jsonSaved;
+  if (needsProtection) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+(function() {
+  try {
+    if (sessionStorage.getItem("arw_dys") === "1") applyDysState(true);
+  } catch (e) {}
+})();
+</script>
+<script src="cours_catalogue.js?v=20261215e"></script>
+<script src="passport.js?v=20261216a"></script>
+<script>
+  if (window.ARWPassport) {
+    window.ARWPassport.init({
+      mountSelector: ".hud-stats",
+      requireAuth: true,
+      beforeLogout: function (proceedLogout) {
+        if (STATE.completed && !STATE.reportSaved) {
+          playSfx("err");
+          openMustSaveDialog("completed_report", () => {
+            wipeSessionForAccountChange();
+            proceedLogout();
+          }, true);
+          return false;
+        }
+        if (STATE.started && !STATE.completed && !STATE.jsonSaved) {
+          openMustSaveDialog("midgame_json", () => {
+            wipeSessionForAccountChange();
+            proceedLogout();
+          }, false);
+          return false;
+        }
+        wipeSessionForAccountChange();
+        allowUnguardedUnload = true;
+        return true;
+      },
+      onReady: function (user) {
+        const manBox = document.getElementById("manualBriefBox");
+        if (manBox) manBox.classList.add("hidden");
+        if (!user) {
+          if (STATE.started) wipeSessionForAccountChange();
+          return;
+        }
+        if (STATE.started && STATE.ownerUserId !== user.id) {
+          // Changement d'élève détecté sur le même poste -> remise à zéro intégrale immédiate
+          wipeSessionForAccountChange();
+        }
+      }
+    });
+  } else {
+    const manBox = document.getElementById("manualBriefBox");
+    if (manBox) manBox.classList.remove("hidden");
+  }
+</script>
+</body>
+</html>

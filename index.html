@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labo Formation Numérique — Athénée Royal de Waremme</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='%231D4ED8'/%3E%3Cpath d='M21 33 L29 41 L44 24' fill='none' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg-canvas: #f2f0ea;
+    --bg-card: #ffffff;
+    --bg-subtle: #f6f5f1;
+    --border-light: rgba(15, 23, 42, 0.075);
+    --border-hover: rgba(15, 23, 42, 0.15);
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+    --shadow-hover: 0 10px 26px rgba(15, 23, 42, 0.065), 0 2px 6px rgba(15, 23, 42, 0.03);
+    --text: #182230;
+    --muted: #5b6677;
+    --brand: #1d4ed8;
+
+    /* Accents dynamiques des 3 univers */
+    --cyber: #0284c7;
+    --cyber-hover: #0369a1;
+    --cyber-tint: #e0f2fe;
+    --cyber-fg: #075985;
+
+    --quiz: #7c3aed;
+    --quiz-hover: #6d28d9;
+    --quiz-tint: #f3e8ff;
+    --quiz-fg: #5b21b6;
+
+    --archipel: #0d9488;
+    --archipel-hover: #0f766e;
+    --archipel-tint: #ccfbf1;
+    --archipel-fg: #115e59;
+
+    --canvas-pattern:
+      radial-gradient(rgba(30, 58, 138, 0.115) 1.05px, transparent 1.05px);
+    --canvas-size: 20px 20px;
+
+    --font-size: 15.5px;
+    --line-h: 1.55;
+  }
+
+  body.dys-mode {
+    --bg-canvas: #efe8d8;
+    --bg-card: #fffdf9;
+    --bg-subtle: #e6decb;
+    --border-light: rgba(58, 49, 36, 0.18);
+    --border-hover: rgba(58, 49, 36, 0.32);
+    --text: #141c26;
+    --muted: #3f4a5a;
+    --canvas-pattern: none;
+    --font-size: 17.5px;
+    --line-h: 1.72;
+    letter-spacing: 0.015em;
+  }
+
+  * { box-sizing: border-box; font-style: normal !important; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: var(--font-size);
+    line-height: var(--line-h);
+    background-color: var(--bg-canvas);
+    background-image: var(--canvas-pattern);
+    background-size: var(--canvas-size);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.dys-mode { font-family: Arial, Verdana, sans-serif; }
+
+  :where(a:any-link, button, summary):focus-visible {
+    outline: 2.5px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 200;
+    background: var(--brand);
+    color: #ffffff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .skip-link:focus { left: 12px; }
+
+  /* ==================== TOPBAR SIGNATURE ULTRA-PURE ==================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+    padding: 8px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+  }
+  body.dys-mode .topbar { background: var(--bg-card); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; font-size: 15.5px; color: var(--text); letter-spacing: -0.01em; }
+  .brand-title span { color: var(--brand); }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-ghost:hover { background: var(--bg-subtle); }
+
+  /* MENU RÉGLAGES DISCRET */
+  .settings-menu { position: relative; }
+  .settings-trigger { list-style: none; user-select: none; }
+  .settings-trigger::-webkit-details-marker { display: none; }
+  .settings-trigger::after { content: "▾"; font-size: 11px; color: var(--muted); margin-left: 2px; }
+  .settings-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 230px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-hover);
+    border-radius: 11px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.10);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 80;
+  }
+  .settings-item {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .settings-item:hover { background: var(--bg-subtle); }
+  .settings-item.active { background: #dbeafe; color: #1e40af; }
+
+  /* ==================== CONTENU HIÉRARCHISÉ 1 → 2 → 3 ==================== */
+  main {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 26px 20px 40px;
+    flex: 1;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .page-header span {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* CADRE SIGNATURE : BLANC PUR + CONTOUR ULTRA-LÉGER */
+  .surface-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+  .surface-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  /* NIVEAU 1 : POINT FOCAL (MISSION À LA UNE) */
+  .featured-card {
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 16px;
+  }
+  .featured-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    flex: 1;
+    min-width: 0;
+  }
+  .medallion {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ffffff;
+  }
+  .medallion-cyber {
+    background: linear-gradient(135deg, #0284c7, #1d4ed8);
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+  }
+  .medallion-quiz {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    box-shadow: 0 5px 14px rgba(124, 58, 237, 0.20);
+  }
+  .medallion-archipel {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    box-shadow: 0 5px 14px rgba(13, 148, 136, 0.20);
+  }
+
+  .universe-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .pill-cyber { background: var(--cyber-tint); color: var(--cyber-fg); }
+  .pill-quiz { background: var(--quiz-tint); color: var(--quiz-fg); }
+  .pill-archipel { background: var(--archipel-tint); color: var(--archipel-fg); }
+
+  .featured-title {
+    margin: 0 0 5px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .card-desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+    max-width: 64ch;
+  }
+  .step-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 11px;
+  }
+  .step-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg-subtle);
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  /* SEUL BOUTON PLEIN DE LA PAGE (POINT D'ENTRÉE VISUEL) */
+  .btn-spotlight {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 11px 22px;
+    border-radius: 10px;
+    background: var(--cyber);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22);
+    transition: background 0.14s ease, transform 0.1s ease;
+  }
+  .btn-spotlight:hover { background: var(--cyber-hover); }
+
+  /* NIVEAU 2 : LES 2 AUTRES UNIVERS CÔTE À CÔTE */
+  .secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .universe-card {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .u-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .u-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  /* BOUTONS TEINTÉS D'UNIVERS (NE CONCURRENCENT PAS LE POINT FOCAL, S'ILLUMINENT AU SURVOL) */
+  .btn-universe {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .btn-u-quiz {
+    background: var(--quiz-tint);
+    color: var(--quiz-fg);
+  }
+  .btn-u-quiz:hover {
+    background: var(--quiz);
+    color: #ffffff;
+  }
+  .btn-u-archipel {
+    background: var(--archipel-tint);
+    color: var(--archipel-fg);
+  }
+  .btn-u-archipel:hover {
+    background: var(--archipel);
+    color: #ffffff;
+  }
+
+  /* NIVEAU 3 : OUTILS COMPLÉMENTAIRES & DOSSIERS */
+  .section-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 10px;
+  }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .tool-link {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 11px;
+    padding: 13px 16px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.02);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .tool-link:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .tool-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tool-arrow { color: var(--muted); font-size: 13px; }
+  .tool-hint { font-size: 13px; color: var(--muted); }
+
+  /* EXPLORATEUR DES COURS PDF & CONTENU ATTENDU PAR SOUS-DOSSIER */
+  .courses-section {
+    margin-bottom: 26px;
+  }
+  .courses-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .courses-root-path {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .courses-root-chip {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-weight: 700;
+    font-size: 13px;
+    color: #1e40af;
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+  .charte-bar {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 6px 10px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.02);
+  }
+  .charte-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-right: 4px;
+  }
+  .subfolder-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .subfolder-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .subfolder-card:hover {
+    border-color: var(--border-hover);
+  }
+  .subfolder-card[open] {
+    border-color: rgba(29, 78, 216, 0.22);
+    box-shadow: var(--shadow-hover);
+  }
+  .subfolder-summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .subfolder-summary::-webkit-details-marker { display: none; }
+  .sf-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    flex: 1;
+  }
+  .sf-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sf-icon-archipel { background: var(--archipel-tint); color: var(--archipel-fg); }
+  .sf-icon-quiz { background: var(--quiz-tint); color: var(--quiz-fg); }
+  .sf-icon-cyber { background: var(--cyber-tint); color: var(--cyber-fg); }
+  .sf-code {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-weight: 800;
+    font-size: 14.5px;
+    color: #1e40af;
+  }
+  .sf-title {
+    font-weight: 800;
+    font-size: 15.5px;
+    color: var(--text);
+    margin-left: 6px;
+  }
+  .sf-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .sf-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sf-optional-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0f766e;
+    background: #ccfbf1;
+    border: 1px solid rgba(13, 148, 136, 0.22);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .sf-count-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--bg-subtle);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .sf-chevron {
+    font-size: 13px;
+    color: var(--muted);
+    transition: transform 0.16s ease;
+  }
+  .subfolder-card[open] .sf-chevron {
+    transform: rotate(180deg);
+    color: var(--brand);
+  }
+  .sf-body {
+    border-top: 1px solid var(--border-light);
+    padding: 16px 18px 18px;
+    background: #fafaf8;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  body.dys-mode .sf-body { background: var(--bg-subtle); }
+  @media (max-width: 820px) {
+    .sf-body { grid-template-columns: 1fr; }
+  }
+  .sf-col-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .pdf-list, .expected-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .pdf-item, .expected-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .pdf-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    margin-bottom: 4px;
+  }
+  .pdf-title {
+    font-weight: 800;
+    font-size: 14.5px;
+    color: var(--text);
+    margin: 0 0 3px;
+  }
+  .pdf-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 9px;
+    line-height: 1.45;
+  }
+  .pdf-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12.8px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .btn-pdf-open {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: rgba(29, 78, 216, 0.18);
+  }
+  .btn-pdf-open:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+  .btn-pdf-dl {
+    background: var(--bg-subtle);
+    color: var(--text);
+    border-color: var(--border-light);
+  }
+  .btn-pdf-dl:hover {
+    background: #e2e8f0;
+  }
+  .expected-file-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .expected-filename {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-weight: 800;
+    font-size: 13.2px;
+    color: #075985;
+    word-break: break-word;
+  }
+  .expected-kind {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--bg-subtle);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .expected-desc {
+    font-size: 12.8px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.45;
+  }
+  .sf-clean-tip {
+    margin-top: 9px;
+    font-size: 12.4px;
+    color: var(--muted);
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px dashed rgba(15, 23, 42, 0.14);
+  }
+
+  footer {
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .footer-proj-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .footer-proj-btn:hover { color: var(--text); }
+
+  /* MODALE DISCRÈTE POUR LE PROJECTEUR ENSEIGNANT */
+  dialog {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border-hover);
+    border-radius: 14px;
+    max-width: 720px;
+    width: calc(100% - 28px);
+    padding: 22px 26px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+  }
+  dialog::backdrop { background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(2px); }
+  .dlg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .dlg-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .board-url-box {
+    background: #eff6ff;
+    border: 1px solid rgba(29, 78, 216, 0.25);
+    border-radius: 12px;
+    padding: 22px 18px;
+    text-align: center;
+    margin: 12px 0;
+  }
+  .board-url-text {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: clamp(22px, 4vw, 38px);
+    font-weight: 800;
+    color: #1e40af;
+    word-break: break-all;
+  }
+
+  @media (max-width: 820px) {
+    .featured-card {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .btn-spotlight { width: 100%; }
+    .secondary-grid { grid-template-columns: 1fr; }
+    .tools-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<a href="#contenu-principal" class="skip-link">Aller directement aux activités</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">FN</span>
+    <div class="brand-title">Formation <span>Numérique</span> &middot; AR Waremme</div>
+  </div>
+  <div class="top-actions">
+    <details class="settings-menu" id="settingsMenu">
+      <summary class="btn-ghost settings-trigger">Réglages</summary>
+      <div class="settings-popover">
+        <button type="button" class="settings-item" id="btnDys" aria-pressed="false" onclick="toggleDys()">Confort DYS : Désactivé</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="contenu-principal" tabindex="-1">
+  <div class="page-header">
+    <h1>Labo des activités</h1>
+    <span>M. Duchateau &bull; 1re &amp; 2e secondaire</span>
+  </div>
+
+  <!-- 1. POINT FOCAL À LA UNE -->
+  <article class="surface-card featured-card">
+    <div class="featured-left">
+      <div class="medallion medallion-cyber" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <span class="universe-pill pill-cyber">À la une &middot; Enquête Cybersécurité</span>
+        <h2 class="featured-title">Mission Poste Contaminé</h2>
+        <p class="card-desc">Sam a quitté son ordinateur de classe sans le verrouiller. Sécurise son profil public, forge un mot de passe résistant aux robots, débusque les pièges HTTPS et nettoie le bureau partagé.</p>
+        <div class="step-tags">
+          <span class="step-tag">1. Profil &amp; Mot de passe</span>
+          <span class="step-tag">2. Radar Phishing</span>
+          <span class="step-tag">3. Bureau &amp; Urgences belges</span>
+        </div>
+      </div>
+    </div>
+    <a href="poste-contamine.html" class="btn-spotlight">Lancer la mission &rarr;</a>
+  </article>
+
+  <!-- 2. LES DEUX AUTRES UNIVERS LUDIQUES -->
+  <div class="secondary-grid">
+    <!-- UNIVERS QUIZ LIVE -->
+    <article class="surface-card universe-card">
+      <div class="u-head">
+        <div class="medallion medallion-quiz" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div>
+          <span class="universe-pill pill-quiz">Code PIN en direct &middot; Dossiers 01 &amp; 02</span>
+          <h2 class="u-title">Grand Quiz Kahoot Live</h2>
+          <p class="card-desc">Entre le Code PIN projeté au tableau pour affronter toute la classe en direct (Dossier 01 ou Dossier 02 Cybersécurité), ou révise un dossier en mode solo.</p>
+        </div>
+      </div>
+      <a href="kahoot.html" class="btn-universe btn-u-quiz">
+        <span>Entrer un Code PIN / Jouer</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </article>
+
+    <!-- UNIVERS ARCHIPEL D'AZERTY -->
+    <article class="surface-card universe-card">
+      <div class="u-head">
+        <div class="medallion medallion-archipel" aria-hidden="true">
+          <span style="font-weight:900; font-size:14px; letter-spacing:-0.03em;">AZ</span>
+        </div>
+        <div>
+          <span class="universe-pill pill-archipel">Tower Defense 2.5D &middot; 33 secteurs</span>
+          <h2 class="u-title">Archipel d'AZERTY</h2>
+          <p class="card-desc">Maîtrise la frappe belge à 10 doigts (méthode AZER-UIOP) à travers 5 îles tactiques, avec suivi des doigts et 99 étoiles à conquérir.</p>
+        </div>
+      </div>
+      <a href="https://archipel-azerty-pro.arw-fmttn.workers.dev/" class="btn-universe btn-u-archipel">
+        <span>Explorer l'Archipel</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </article>
+  </div>
+
+  <!-- 3. MES COURS PDF & CONTENU ATTENDU DANS MES SOUS-DOSSIERS -->
+  <section class="courses-section" aria-labelledby="coursesHeading">
+    <div class="courses-head">
+      <div>
+        <h2 class="section-label" id="coursesHeading" style="margin-bottom:2px;">Mes cours (.pdf) &amp; Contenu de mes sous-dossiers</h2>
+        <div class="courses-root-path">
+          Clique sur un sous-dossier de <span class="courses-root-chip">Documents &rarr; <span id="studentRootFolderLabel">CT_Numerique-Nom_Prenom</span></span> pour télécharger le cours et vérifier tes fichiers :
+        </div>
+      </div>
+      <div id="charteDirectBar"></div>
+    </div>
+    <div class="subfolder-stack" id="subfoldersExplorer"></div>
+  </section>
+
+  <!-- 4. OUTILS COMPLÉMENTAIRES DE LA SÉANCE -->
+  <h2 class="section-label">Outils complémentaires de la séance</h2>
+  <nav aria-label="Outils externes de la séance">
+    <div class="tools-grid">
+      <a class="tool-link" href="https://beinternetawesome.withgoogle.com/fr_be/interland" target="_blank" rel="noopener noreferrer">
+        <span class="tool-name">Interland (4 mondes) <span class="tool-arrow" aria-hidden="true">&#x2197;</span></span>
+        <span class="tool-hint">Terminer les 4 mondes et enregistrer tes certificats</span>
+      </a>
+      <a class="tool-link" href="https://arcade.makecode.com/" target="_blank" rel="noopener noreferrer">
+        <span class="tool-name">Microsoft MakeCode Arcade <span class="tool-arrow" aria-hidden="true">&#x2197;</span></span>
+        <span class="tool-hint">Roue dentée &rarr; Language &rarr; Français &rarr; Tutoriel guidé</span>
+      </a>
+      <a class="tool-link" href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener noreferrer">
+        <span class="tool-name">Teachable Machine <span class="tool-arrow" aria-hidden="true">&#x2197;</span></span>
+        <span class="tool-hint">Entraîner un modèle d'IA et observer ses limites</span>
+      </a>
+    </div>
+  </nav>
+</main>
+
+<footer>
+  <span>Athénée Royal de Waremme &bull; Formation Numérique (FMTTN)</span>
+  <span aria-hidden="true">&bull;</span>
+  <button type="button" class="footer-proj-btn" onclick="openBoardModal()">Projeter l'adresse en classe</button>
+  <span aria-hidden="true">&bull;</span>
+  <a href="prof.html" class="footer-proj-btn">Espace Enseignant</a>
+</footer>
+
+<dialog id="boardDialog" aria-labelledby="boardTitle">
+  <div class="dlg-head">
+    <h2 id="boardTitle">Adresse à taper dans la barre du navigateur</h2>
+    <button type="button" class="btn-ghost" onclick="document.getElementById('boardDialog').close()">Fermer &times;</button>
+  </div>
+  <p style="margin:0 0 8px; color:var(--muted);">Tape cette adresse courte tout en haut du navigateur (sans accent ni espace), puis appuie sur <strong>Entrée</strong> :</p>
+  <div class="board-url-box">
+    <div class="board-url-text" id="boardUrlDisplay">m365-manager.github.io/arw</div>
+  </div>
+  <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+    <button type="button" class="btn-spotlight" onclick="copyPortalUrl()" id="btnCopyUrl">Copier le lien</button>
+  </div>
+</dialog>
+
+<script>
+  function applyDysState(on) {
+    document.body.classList.toggle("dys-mode", on);
+    const btn = document.getElementById("btnDys");
+    if (btn) {
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("active", on);
+      btn.textContent = on ? "Confort DYS : Activé" : "Confort DYS : Désactivé";
+    }
+  }
+  function toggleDys() {
+    const next = !document.body.classList.contains("dys-mode");
+    applyDysState(next);
+    try { sessionStorage.setItem("arw_dys", next ? "1" : "0"); } catch (e) {}
+  }
+  function openBoardModal() {
+    const dlg = document.getElementById("boardDialog");
+    if (location.hostname && location.hostname.includes("github.io")) {
+      document.getElementById("boardUrlDisplay").textContent = (location.host + location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
+    }
+    dlg.showModal();
+  }
+  function copyPortalUrl() {
+    const url = location.href.startsWith("http") ? location.href.replace(/index\.html$/, "") : "https://m365-manager.github.io/arw/";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url);
+      const b = document.getElementById("btnCopyUrl");
+      b.textContent = "Lien copié !";
+      setTimeout(() => { b.textContent = "Copier le lien"; }, 1800);
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const m = document.getElementById("settingsMenu");
+    if (m && m.open && !m.contains(e.target)) m.open = false;
+  });
+  try {
+    if (sessionStorage.getItem("arw_dys") === "1") applyDysState(true);
+  } catch (e) {}
+</script>
+<script src="cours_catalogue.js?v=20261215e"></script>
+<script src="passport.js?v=20261216a"></script>
+<script>
+  function escPortalHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderCoursesExplorer(userParts) {
+    const cat = window.ARWCourseCatalog;
+    if (!cat) return;
+
+    const openCodes = new Set();
+    document.querySelectorAll("#subfoldersExplorer details.subfolder-card[open]").forEach(function (d) {
+      if (d.dataset.code) openCodes.add(d.dataset.code);
+    });
+
+    const tokens = cat.formatStudentIdentityTokens(userParts);
+    const rootLabel = document.getElementById("studentRootFolderLabel");
+    if (rootLabel) {
+      rootLabel.textContent = tokens.personalized
+        ? ("CT_Numerique-" + tokens.Nom + "_" + tokens.Prenom)
+        : "CT_Numerique-TonNom_TonPrenom";
+    }
+
+    const docs = cat.getDocuments(true);
+    const charteDoc = docs.find(function (d) { return d.folder === "charte"; });
+    const charteBar = document.getElementById("charteDirectBar");
+    if (charteBar) {
+      if (charteDoc && charteDoc.url) {
+        charteBar.innerHTML = `
+          <div class="charte-bar">
+            <span class="charte-label">Charte du cours (${charteDoc.pages} p.) :</span>
+            <a class="btn-pdf btn-pdf-open" href="${escPortalHtml(charteDoc.url)}" target="_blank" rel="noopener noreferrer">Ouvrir &#x2197;</a>
+            <a class="btn-pdf btn-pdf-dl" href="${escPortalHtml(charteDoc.downloadUrl)}" download="${escPortalHtml(charteDoc.slug)}">Télécharger (.pdf)</a>
+          </div>
+        `;
+      } else {
+        charteBar.innerHTML = "";
+      }
+    }
+
+    const stack = document.getElementById("subfoldersExplorer");
+    if (!stack) return;
+    stack.innerHTML = "";
+
+    cat.getSubfolders().forEach(function (sf) {
+      const sfDocs = docs.filter(function (d) { return d.folder === sf.code; });
+      const details = document.createElement("details");
+      details.className = "subfolder-card";
+      details.dataset.code = sf.code;
+      if (openCodes.has(sf.code)) details.open = true;
+
+      const pdfsHtml = sfDocs.map(function (d) {
+        return `
+          <div class="pdf-item">
+            <span class="pdf-badge">${escPortalHtml(d.badge)} &middot; ${d.pages} page${d.pages > 1 ? "s" : ""}</span>
+            <div class="pdf-title">${escPortalHtml(d.title)}</div>
+            <p class="pdf-desc">${escPortalHtml(d.summary)}</p>
+            <div class="pdf-actions">
+              <a class="btn-pdf btn-pdf-open" href="${escPortalHtml(d.url)}" target="_blank" rel="noopener noreferrer">Lire le cours (.pdf) &#x2197;</a>
+              <a class="btn-pdf btn-pdf-dl" href="${escPortalHtml(d.downloadUrl)}" download="${escPortalHtml(d.slug)}">Télécharger &#x2B07;</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const expectedHtml = (sf.expectedFiles || []).map(function (ef, idx) {
+        const personalizedName = cat.formatPattern(ef.pattern, tokens);
+        return `
+          <div class="expected-item">
+            <div class="expected-file-head">
+              <span class="expected-filename">${idx + 1}. ${escPortalHtml(personalizedName)}</span>
+              <span class="expected-kind">${escPortalHtml(ef.kind)}</span>
+            </div>
+            <p class="expected-desc">${escPortalHtml(ef.desc)}</p>
+          </div>
+        `;
+      }).join("");
+
+      const isOptional = Boolean(sf.optional);
+      const pdfCountLbl = isOptional ? `${sfDocs.length} guide PDF` : `${sfDocs.length} cours PDF`;
+      const expCountLbl = isOptional
+        ? "Complément facultatif"
+        : `${(sf.expectedFiles || []).length} fichier${(sf.expectedFiles || []).length > 1 ? "s" : ""} attendu${(sf.expectedFiles || []).length > 1 ? "s" : ""}`;
+      const optionalBadgeHtml = isOptional
+        ? `<span class="sf-optional-badge">Bonus facultatif</span>`
+        : "";
+      const leftHeading = isOptional
+        ? "Guide d'autonomie à lire ou télécharger (.pdf)"
+        : "Leçons &amp; Synthèses à lire ou télécharger (.pdf)";
+      const rightHeading = isOptional
+        ? `Comment sauvegarder ton jeu dans « ${escPortalHtml(sf.code)} » si tu avances en autonomie (sans obligation)`
+        : `Ce que tu dois retrouver dans « ${escPortalHtml(sf.code)} » une fois la leçon terminée`;
+
+      details.innerHTML = `
+        <summary class="subfolder-summary">
+          <div class="sf-left">
+            <span class="sf-icon sf-icon-${escPortalHtml(sf.accent)}" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+            </span>
+            <div>
+              <div>
+                <span class="sf-code">${escPortalHtml(sf.code)}</span>
+                <span class="sf-title">${escPortalHtml(sf.title)}</span>${optionalBadgeHtml}
+              </div>
+              <div class="sf-sub">${escPortalHtml(sf.subtitle)}</div>
+            </div>
+          </div>
+          <div class="sf-right">
+            <span class="sf-count-pill">${pdfCountLbl} &middot; ${expCountLbl}</span>
+            <span class="sf-chevron" aria-hidden="true">&#x25BE;</span>
+          </div>
+        </summary>
+        <div class="sf-body">
+          <div>
+            <h3 class="sf-col-title">${leftHeading}</h3>
+            <div class="pdf-list">${pdfsHtml}</div>
+          </div>
+          <div>
+            <h3 class="sf-col-title">${rightHeading}</h3>
+            <div class="expected-list">${expectedHtml}</div>
+            <div class="sf-clean-tip">
+              Règle de propreté sur le PC : déplace tes fichiers depuis <strong>Téléchargements</strong> avec <strong>Ctrl + X</strong> puis <strong>Ctrl + V</strong> pour ne laisser aucun doublon derrière toi.
+            </div>
+          </div>
+        </div>
+      `;
+      stack.appendChild(details);
+    });
+  }
+
+  renderCoursesExplorer(null);
+
+  if (window.ARWPassport) {
+    window.ARWPassport.init({
+      mountSelector: ".top-actions",
+      requireAuth: true,
+      onReady: function (user) {
+        if (user && window.ARWPassport.splitDisplayParts) {
+          const parts = Object.assign({}, window.ARWPassport.splitDisplayParts(), {
+            isTeacher: Boolean(window.ARWPassport.isTeacher && window.ARWPassport.isTeacher())
+          });
+          renderCoursesExplorer(parts);
+        } else {
+          renderCoursesExplorer(null);
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>

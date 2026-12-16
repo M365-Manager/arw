@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilotage Multi-Jeux — Labo Numérique Enseignant &amp; Animateur</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='%231D4ED8'/%3E%3Cpath d='M18 42 L28 30 L36 36 L46 22' fill='none' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg-canvas: #f2f0ea;
+    --bg-card: #ffffff;
+    --bg-subtle: #f6f5f1;
+    --border-light: rgba(15, 23, 42, 0.075);
+    --border-strong: rgba(15, 23, 42, 0.14);
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+    --text: #182230;
+    --muted: #5b6677;
+    --brand: #1d4ed8;
+    --brand-hover: #1e40af;
+    --brand-tint: #eff6ff;
+    --cyber: #0284c7;
+    --quiz: #7c3aed;
+    --archipel: #0d9488;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --err: #b91c1c;
+    --err-bg: #fef2f2;
+    --canvas-pattern: radial-gradient(rgba(30, 58, 138, 0.10) 1.05px, transparent 1.05px);
+    --canvas-size: 20px 20px;
+    --font-size: 14.5px;
+  }
+
+  body.dys-mode {
+    --bg-canvas: #efe8d8;
+    --bg-card: #fffdf9;
+    --bg-subtle: #e6decb;
+    --border-light: rgba(58, 49, 36, 0.18);
+    --border-strong: rgba(58, 49, 36, 0.30);
+    --canvas-pattern: none;
+    --font-size: 16px;
+    font-family: Arial, Verdana, sans-serif;
+  }
+
+  * { box-sizing: border-box; font-style: normal !important; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: var(--font-size);
+    line-height: 1.5;
+    background-color: var(--bg-canvas);
+    background-image: var(--canvas-pattern);
+    background-size: var(--canvas-size);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(a:any-link, button, select, input, textarea, summary):focus-visible {
+    outline: 2.5px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    padding: 8px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 54px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #1d4ed8, #0d9488);
+    color: #fff; font-weight: 900; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.01em; }
+  .brand-title span { color: var(--brand); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .ws-switcher-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-subtle);
+    padding: 3px 6px;
+    border-radius: 9px;
+    border: 1px solid var(--border-light);
+  }
+  .ws-select {
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 4px 6px;
+    cursor: pointer;
+  }
+
+  /* BUTTONS & INPUTS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--brand); color: #ffffff; }
+  .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+  .btn-soft { background: var(--brand-tint); color: var(--brand-hover); border-color: rgba(29, 78, 216, 0.2); }
+  .btn-soft:hover:not(:disabled) { background: #dbeafe; }
+  .btn-outline { background: #ffffff; color: var(--text); border-color: var(--border-strong); }
+  .btn-outline:hover:not(:disabled) { background: var(--bg-subtle); }
+  .btn-danger-soft { background: var(--err-bg); color: var(--err); border-color: rgba(185, 28, 28, 0.22); }
+  .btn-danger-soft:hover:not(:disabled) { background: #fee2e2; }
+  .btn-xs { min-height: 28px; padding: 3px 9px; font-size: 12px; border-radius: 6px; }
+
+  .inp, .sel, .txt {
+    padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .txt { width: 100%; min-height: 150px; resize: vertical; font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1340px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 20px 44px;
+    flex: 1;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+  }
+
+  /* KPI ROW */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
+    padding: 14px 17px;
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .kpi-val {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 3px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 10px;
+  }
+  .nav-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .nav-tab:hover { background: rgba(255, 255, 255, 0.7); color: var(--text); }
+  .nav-tab.active {
+    background: #ffffff;
+    color: var(--brand);
+    border-color: var(--border-light);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* FILTER BAR */
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* DATA TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    padding: 11px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-strong);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--text); }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fbff; }
+  tr.is-absent td { opacity: 0.74; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.8px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill-ok { background: var(--ok-bg); color: var(--ok); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); }
+  .pill-err { background: var(--err-bg); color: var(--err); }
+  .pill-muted { background: #f1f5f9; color: #475569; }
+  .pill-cls { background: #eff6ff; color: #1e40af; font-weight: 800; }
+
+  .rigor-bar {
+    width: 68px;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  .rigor-fill { height: 100%; border-radius: 999px; }
+
+  /* NATIVE DIALOGS (Modern Web Guidance) */
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(3px);
+  }
+  dialog.dash-dialog {
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background: var(--bg-card);
+    color: var(--text);
+    max-width: 920px;
+    width: calc(100% - 28px);
+    padding: 22px 26px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  }
+  dialog.dash-dialog-sm { max-width: 500px; }
+  .dlg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .dlg-head h1 { margin: 0; font-size: 20px; font-weight: 800; }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
+
+  .chart-box {
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 14px;
+    background: #fcfcfd;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 860px) { .settings-grid { grid-template-columns: 1fr; } }
+  .field-block { margin-bottom: 12px; }
+  .field-block label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .field-block small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+
+  #dashToast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 220;
+    background: #182230;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #dashToast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="dashToast" role="status" aria-live="polite"></div>
+
+<header class="topbar">
+  <div class="tb-left">
+    <a href="index.html" class="btn btn-outline btn-xs">&larr; Portail</a>
+    <span class="brand-mark" aria-hidden="true"> Lab </span>
+    <div class="brand-title">Pilotage <span>Multi-Jeux</span></div>
+
+    <div class="ws-switcher-wrap" id="wsSwitcherWrap">
+      <label for="selWorkspace" style="font-size:11.5px; font-weight:800; color:var(--muted); padding-left:4px;">ESPACE :</label>
+      <select id="selWorkspace" class="ws-select" onchange="onSwitchWorkspace(this.value)"></select>
+      <button type="button" class="btn btn-soft btn-xs" onclick="openNewWorkspaceDialog()">+ Nouvel espace</button>
+    </div>
+  </div>
+
+  <div class="top-actions" id="profTopActions">
+    <button type="button" class="btn btn-outline btn-xs" id="btnDys" onclick="toggleDys()">Confort DYS</button>
+  </div>
+</header>
+
+<main id="dashMain" class="hidden">
+  <!-- KPI SYNTHÈSE -->
+  <section class="kpi-grid" aria-label="Indicateurs clés de l'espace">
+    <div class="kpi-card">
+      <div class="kpi-label">Participants inscrits</div>
+      <div class="kpi-val" id="kpiStudents">0</div>
+      <div class="kpi-sub" id="kpiStudentsSub">0 connecté &middot; 0 jamais connecté</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Temps de pratique cumulé</div>
+      <div class="kpi-val" id="kpiTime">0 min</div>
+      <div class="kpi-sub">Archipel + Poste Contaminé + Kahoot</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Indice moyen de rigueur</div>
+      <div class="kpi-val" id="kpiRigor">&mdash;</div>
+      <div class="kpi-sub">Précision frappe, lecture des énoncés &amp; QCM</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Code d'accès classe</div>
+      <div class="kpi-val" style="color:var(--brand);" id="kpiAccessCode">ARW26</div>
+      <div class="kpi-sub" id="kpiAccessMeta">Liste fermée &middot; PIN 4 chiffres actif</div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION 4 VOLETS -->
+  <nav class="nav-tabs" aria-label="Sections du tableau de bord">
+    <button type="button" class="nav-tab active" id="tabBtnOverview" onclick="switchDashTab('overview')">1. Suivi Classes &amp; Joueurs</button>
+    <button type="button" class="nav-tab" id="tabBtnImport" onclick="switchDashTab('import')">2. Import Copier-Coller Excel</button>
+    <button type="button" class="nav-tab" id="tabBtnKahoot" onclick="switchDashTab('kahoot')">3. Historique Kahoot Live</button>
+    <button type="button" class="nav-tab" id="tabBtnSettings" onclick="switchDashTab('settings')">4. Réglages Espace &amp; Collègues</button>
+  </nav>
+
+  <!-- VOLET 1 : TABLEAU MULTI-JEUX -->
+  <section id="paneOverview">
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <label for="selClassFilter" style="font-weight:700; font-size:13px;">Classe / Groupe :</label>
+          <select id="selClassFilter" class="sel" onchange="onChangeClassFilter()"></select>
+
+          <select id="selStatusFilter" class="sel" onchange="renderOverviewTable()">
+            <option value="all">Tous les statuts</option>
+            <option value="active">Ayant pratiqué (actifs)</option>
+            <option value="never">Jamais connectés</option>
+            <option value="low_rigor">À accompagner (Rigueur &lt; 65)</option>
+            <option value="written">Avec justification écrite HTTPS</option>
+          </select>
+
+          <input type="search" id="inpSearchStudent" class="inp" placeholder="Rechercher un nom ou prénom..." oninput="renderOverviewTable()" style="min-width:220px;">
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-outline" onclick="revokeScopeSessions()" title="Ferme les sessions ouvertes sur les PC de la salle sans effacer les codes PIN">Déconnecter les PC</button>
+          <button type="button" class="btn btn-danger-soft" onclick="resetScopePins()" title="Efface les codes PIN à 4 chiffres de la sélection pour qu'ils en choisissent un nouveau">Reset PIN (sélection)</button>
+          <button type="button" class="btn btn-primary" onclick="downloadExcelCsv()">Exporter Excel (.csv)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="setSort('name')">Participant &uarr;&darr;</th>
+              <th onclick="setSort('class')">Groupe &uarr;&darr;</th>
+              <th>PIN</th>
+              <th onclick="setSort('time')">Temps actif &uarr;&darr;</th>
+              <th onclick="setSort('rigor')">Rigueur /100 &uarr;&darr;</th>
+              <th onclick="setSort('archipel')">Archipel d'AZERTY &uarr;&darr;</th>
+              <th onclick="setSort('poste')">Poste Contaminé &uarr;&darr;</th>
+              <th onclick="setSort('kahoot')">Kahoot (Live/Solo) &uarr;&darr;</th>
+              <th>Fiche</th>
+            </tr>
+          </thead>
+          <tbody id="overviewTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOLET 2 : IMPORT COPIER-COLLER EXCEL -->
+  <section id="paneImport" class="hidden">
+    <div class="card">
+      <h2 style="margin:0 0 6px; font-size:19px;">Importer ou mettre à jour une liste par Copier-Coller Excel</h2>
+      <p style="margin:0 0 14px; color:var(--muted);">Sélectionnez vos cellules directement dans Microsoft Excel (colonnes <strong>NOM</strong>, <strong>Prénom</strong> et optionnellement <strong>Classe / Département / Fonction</strong>), faites <strong>Ctrl + C</strong> puis collez ci-dessous avec <strong>Ctrl + V</strong>. Les progressions et codes PIN existants sont intégralement préservés.</p>
+
+      <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:12px;">
+        <div>
+          <label for="inpDefaultGroup" style="display:block; font-weight:700; font-size:13px; margin-bottom:4px;">Groupe / Classe par défaut (si non présent dans les colonnes collées) :</label>
+          <input type="text" id="inpDefaultGroup" class="inp" value="Général" maxlength="32" oninput="previewExcelPaste()">
+        </div>
+      </div>
+
+      <label for="txtExcelPaste" style="display:block; font-weight:700; font-size:13px; margin-bottom:5px;">Zone de collage Excel (TSV tabulation, point-virgule ou virgule) :</label>
+      <textarea id="txtExcelPaste" class="txt" placeholder="DUPONT&#9;Lucas&#9;1A&#10;MARTIN&#9;Julie&#9;Comptabilité&#10;..." oninput="previewExcelPaste()"></textarea>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px;">
+        <div id="pastePreviewCount" style="font-weight:700; color:var(--muted);">0 participant détecté dans l'aperçu.</div>
+        <button type="button" class="btn btn-primary" id="btnRunImport" onclick="submitExcelImport()" disabled>Enregistrer dans l'espace actif &rarr;</button>
+      </div>
+
+      <div id="pastePreviewWrap" class="table-wrap hidden" style="margin-top:14px; max-height:280px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr><th>#</th><th>NOM détecté</th><th>Prénom détecté</th><th>Classe / Département</th></tr>
+          </thead>
+          <tbody id="pastePreviewTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOLET 3 : HISTORIQUE KAHOOT LIVE -->
+  <section id="paneKahoot" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0 0 4px; font-size:19px;">Archives des parties Kahoot Live animées</h2>
+          <p style="margin:0; color:var(--muted); font-size:13.5px;">Chaque session lancée au tableau enregistre automatiquement son podium et le score individuel de chaque participant connecté.</p>
+        </div>
+        <a href="kahoot.html" class="btn btn-primary">Ouvrir Kahoot Live au tableau &rarr;</a>
+      </div>
+
+      <div id="kahootSessionsBox"></div>
+    </div>
+  </section>
+
+  <!-- VOLET 4 : RÉGLAGES DE L'ESPACE & COLLÈGUES -->
+  <section id="paneSettings" class="hidden">
+    <div class="settings-grid">
+      <form class="card" onsubmit="event.preventDefault(); saveWorkspaceSettings();">
+        <h2 style="margin:0 0 12px; font-size:18.5px;">Accès &amp; affichage de cet espace</h2>
+
+        <div class="field-block">
+          <label for="setWsName">Nom de l'établissement / de l'organisation</label>
+          <input type="text" id="setWsName" class="inp" style="width:100%;" required maxlength="80">
+        </div>
+
+        <div class="field-block">
+          <label for="setWsCode">Code d'accès court à donner aux élèves / participants</label>
+          <small>Ex. ARW26, CYBER26, ATELIER1. Mémorisé sur les PC après la 1re saisie.</small>
+          <input type="text" id="setWsCode" class="inp" style="font-weight:800; text-transform:uppercase; letter-spacing:0.08em;" required maxlength="16">
+        </div>
+
+        <div class="field-block">
+          <label for="setWsMode">Mode d'identification des participants</label>
+          <select id="setWsMode" class="sel" style="width:100%;">
+            <option value="roster">Liste fermée pré-chargée (autocomplétion dès 2 lettres — idéal classes)</option>
+            <option value="open_code">Code ouvert guidé : Prénom + Nom + Département optionnel (filtré anti-troll)</option>
+          </select>
+        </div>
+
+        <div class="field-block">
+          <label for="setWsPin">Protection des comptes par Code PIN personnel (4 chiffres)</label>
+          <select id="setWsPin" class="sel" style="width:100%;">
+            <option value="1">Activée — chaque participant crée son PIN à 4 chiffres à la 1re connexion (recommandé)</option>
+            <option value="0">Désactivée — entrée directe en 1 clic sans code PIN (atelier flash ponctuel)</option>
+          </select>
+        </div>
+
+        <div class="field-block">
+          <label for="setWsFormat">Affichage des noms sur les écrans projetés (Kahoot &amp; Podiums)</label>
+          <select id="setWsFormat" class="sel" style="width:100%;">
+            <option value="initial">Prénom + Initiale (ex. Lucas D. / Lucas Du. si homonyme — RGPD scolaire)</option>
+            <option value="full">Prénom + Nom complet (ex. Lucas Dupont — formation adultes / entreprise)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnSaveWs">Enregistrer les paramètres</button>
+      </form>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <h2 style="margin:0 0 6px; font-size:18px;">Inviter un collègue ou co-animateur</h2>
+          <p style="margin:0 0 10px; font-size:13.5px; color:var(--muted);">Un collègue muni de ce code peut créer son compte Enseignant depuis l'onglet « Professeur / Animateur » de la fenêtre de connexion :</p>
+          <div style="display:flex; align-items:center; gap:8px; background:var(--bg-subtle); padding:10px 12px; border-radius:9px; border:1px solid var(--border-strong);">
+            <code id="lblInviteCode" style="font-size:16px; font-weight:800; flex:1;">&mdash;</code>
+            <button type="button" class="btn btn-outline btn-xs" onclick="copyInviteCode()">Copier</button>
+          </div>
+        </div>
+
+        <form class="card hidden" id="superAdminColleagueCard" onsubmit="event.preventDefault(); createIsolatedColleague();">
+          <h2 style="margin:0 0 6px; font-size:18px;">Créer un espace isolé pour un collègue / formateur</h2>
+          <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Super-Admin : crée directement un compte animateur avec son propre espace dédié (il ne verra que ses propres groupes et statistiques).</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="text" id="colFirst" class="inp" placeholder="Prénom" required>
+            <input type="text" id="colLast" class="inp" placeholder="Nom" required>
+          </div>
+          <input type="email" id="colEmail" class="inp" placeholder="E-mail du collègue" style="width:100%; margin-bottom:8px;" required>
+          <input type="text" id="colWsName" class="inp" placeholder="Nom de son espace (ex. Classes de Mme Lambert)" style="width:100%; margin-bottom:10px;">
+          <button type="submit" class="btn btn-soft" style="width:100%;">Créer le compte &amp; générer son mot de passe</button>
+          <div id="colCreatedResult" class="hidden" style="margin-top:10px; padding:10px; border-radius:8px; background:var(--ok-bg); color:var(--ok); font-size:13px; font-weight:700;"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODALE NIVEAU 2 : FICHE DÉTAILLÉE & COURBES D'ÉVOLUTION SVG -->
+<dialog id="playerDialog" class="dash-dialog" aria-labelledby="plDlgTitle">
+  <div class="dlg-head">
+    <div>
+      <span class="pill pill-cls" id="plDlgClass">1A</span>
+      <h1 id="plDlgTitle" style="margin-top:4px;">NOM Prénom</h1>
+      <div id="plDlgSub" style="font-size:13px; color:var(--muted);"></div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-xs" id="btnPlResetPin">Reset PIN</button>
+      <button type="button" class="btn btn-outline btn-xs" id="btnPlLogout">Déconnecter</button>
+      <button type="button" class="btn btn-danger-soft btn-xs" id="btnPlDelete">Retirer</button>
+      <button type="button" class="btn btn-primary btn-xs" onclick="document.getElementById('playerDialog').close()">Fermer &times;</button>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-box">
+      <div class="chart-title">
+        <span>Évolution Dactylographie (Archipel d'AZERTY)</span>
+        <span style="font-size:11.5px; color:var(--archipel);">MPM &amp; Précision %</span>
+      </div>
+      <div id="svgArchipelChart"></div>
+      <div id="plWeakKeysBox" style="margin-top:8px; font-size:12.5px;"></div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">
+        <span>Évolution &amp; Rigueur (Poste Contaminé &amp; Kahoot)</span>
+        <span style="font-size:11.5px; color:var(--cyber);">Score % &amp; Lecture énoncés</span>
+      </div>
+      <div id="svgGamesChart"></div>
+      <div id="plReadRigorBox" style="margin-top:8px; font-size:12.5px;"></div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+    <div class="chart-box">
+      <div class="chart-title"><span>Justification écrite — Piège du cadenas HTTPS</span></div>
+      <div id="plWrittenBox" style="font-size:13.5px; color:var(--text); white-space:pre-wrap;"></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title"><span>Notions / Questions à retravailler</span></div>
+      <div id="plMissedBox" style="font-size:13px; color:var(--text); max-height:150px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- MODALE CRÉATION NOUVEL ESPACE -->
+<dialog id="newWsDialog" class="dash-dialog dash-dialog-sm" aria-labelledby="newWsTitle">
+  <div class="dlg-head">
+    <h1 id="newWsTitle">Créer un nouvel espace</h1>
+    <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('newWsDialog').close()">Fermer</button>
+  </div>
+  <form onsubmit="event.preventDefault(); submitNewWorkspace();">
+    <div class="field-block">
+      <label for="nwName">Nom de l'espace (école, formation, entreprise, atelier)</label>
+      <input type="text" id="nwName" class="inp" style="width:100%;" required placeholder="Ex. Formation Cybersécurité PME">
+    </div>
+    <div class="field-block">
+      <label for="nwCode">Code d'accès court</label>
+      <input type="text" id="nwCode" class="inp" style="width:100%; font-weight:800; text-transform:uppercase;" required maxlength="16" placeholder="Ex. PME26">
+    </div>
+    <div class="field-block">
+      <label for="nwMode">Mode d'entrée</label>
+      <select id="nwMode" class="sel" style="width:100%;">
+        <option value="roster">Liste fermée (import Excel + suggestions dès 2 lettres)</option>
+        <option value="open_code">Code ouvert guidé (Prénom + Nom + Fonction optionnelle)</option>
+      </select>
+    </div>
+    <div class="field-block">
+      <label for="nwPin">Code PIN à 4 chiffres</label>
+      <select id="nwPin" class="sel" style="width:100%;">
+        <option value="1">Activé (chaque participant protège son profil)</option>
+        <option value="0">Désactivé (accès rapide 1 clic sans PIN)</option>
+      </select>
+    </div>
+    <div class="field-block">
+      <label for="nwFormat">Format public des noms (Kahoot / Podiums)</label>
+      <select id="nwFormat" class="sel" style="width:100%;">
+        <option value="initial">Prénom + Initiale (RGPD scolaire)</option>
+        <option value="full">Prénom + Nom complet (Adultes / Entreprise)</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;">Créer l'espace &rarr;</button>
+  </form>
+</dialog>
+
+<script src="passport.js?v=20261216a"></script>
+<script>
+const STATE = {
+  role: "teacher",
+  workspaces: [],
+  activeWorkspaceId: "",
+  activeClassId: "",
+  overview: null,
+  sortBy: "name",
+  sortDir: 1,
+};
+
+function toast(msg) {
+  const el = document.getElementById("dashToast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._dashToastT);
+  window._dashToastT = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fmtDuration(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if (s === 0) return "—";
+  if (s < 60) return s + " s";
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  if (m < 60) return m + " min" + (r >= 15 ? " " + r + "s" : "");
+  const h = Math.floor(m / 60);
+  return h + " h " + (m % 60) + " min";
+}
+
+function toggleDys() {
+  const on = !document.body.classList.contains("dys-mode");
+  document.body.classList.toggle("dys-mode", on);
+  try { sessionStorage.setItem("arw_dys", on ? "1" : "0"); } catch (_e) {}
+}
+
+function switchDashTab(tab) {
+  ["overview", "import", "kahoot", "settings"].forEach((t) => {
+    const cap = t.charAt(0).toUpperCase() + t.slice(1);
+    document.getElementById("tabBtn" + cap).classList.toggle("active", t === tab);
+    document.getElementById("pane" + cap).classList.toggle("hidden", t !== tab);
+  });
+  if (tab === "kahoot") loadKahootHistory();
+}
+
+async function bootDashboard(user) {
+  if (!user) {
+    document.getElementById("dashMain").classList.add("hidden");
+    return;
+  }
+  document.getElementById("dashMain").classList.remove("hidden");
+  try {
+    const data = await window.ARWPassport.apiFetch("/api/dashboard/workspaces");
+    STATE.role = data.role;
+    STATE.workspaces = data.workspaces || [];
+    document
+      .getElementById("superAdminColleagueCard")
+      .classList.toggle("hidden", STATE.role !== "super_admin");
+
+    const sel = document.getElementById("selWorkspace");
+    sel.innerHTML = "";
+    STATE.workspaces.forEach((w) => {
+      const opt = document.createElement("option");
+      opt.value = w.id;
+      opt.textContent = `${w.name} (${w.accessCode || "sans code"} · ${w.studentCount} inscrits)`;
+      sel.appendChild(opt);
+    });
+
+    if (!STATE.activeWorkspaceId || !STATE.workspaces.some((w) => w.id === STATE.activeWorkspaceId)) {
+      STATE.activeWorkspaceId = STATE.workspaces[0]?.id || "";
+    }
+    sel.value = STATE.activeWorkspaceId;
+    if (STATE.activeWorkspaceId) {
+      await loadOverview();
+    }
+  } catch (err) {
+    toast(err.message || "Erreur lors du chargement des espaces.");
+  }
+}
+
+async function onSwitchWorkspace(wsId) {
+  STATE.activeWorkspaceId = wsId;
+  STATE.activeClassId = "";
+  await loadOverview();
+}
+
+async function onChangeClassFilter() {
+  STATE.activeClassId = document.getElementById("selClassFilter").value;
+  await loadOverview(true);
+}
+
+async function loadOverview(preserveClassSelect) {
+  if (!STATE.activeWorkspaceId) return;
+  const qs = new URLSearchParams({ workspaceId: STATE.activeWorkspaceId });
+  if (STATE.activeClassId) qs.set("classId", STATE.activeClassId);
+
+  const data = await window.ARWPassport.apiFetch("/api/dashboard/overview?" + qs.toString());
+  STATE.overview = data;
+
+  // KPIs
+  const k = data.kpis;
+  document.getElementById("kpiStudents").textContent = String(k.totalStudents);
+  document.getElementById("kpiStudentsSub").textContent =
+    `${k.connectedStudents} actif(s) · ${k.neverConnectedStudents} jamais connecté(s)`;
+  document.getElementById("kpiTime").textContent = fmtDuration(k.totalActiveTimeSec || 0) === "—"
+    ? "0 min"
+    : fmtDuration(k.totalActiveTimeSec);
+  document.getElementById("kpiRigor").textContent =
+    k.avgRigorScore !== null ? `${k.avgRigorScore} / 100` : "—";
+
+  const ws = data.workspace;
+  document.getElementById("kpiAccessCode").textContent = ws.accessCode || "—";
+  document.getElementById("kpiAccessMeta").textContent =
+    (ws.entryMode === "roster" ? "Liste fermée" : "Code ouvert guidé") +
+    " · " +
+    (ws.requirePin ? "PIN 4 chiffres actif" : "Sans PIN (1 clic)");
+
+  // Filtre classes
+  if (!preserveClassSelect) {
+    const cSel = document.getElementById("selClassFilter");
+    cSel.innerHTML = "";
+    const allOpt = document.createElement("option");
+    allOpt.value = "";
+    allOpt.textContent = `Tous les groupes (${k.totalStudents})`;
+    cSel.appendChild(allOpt);
+    (data.classes || []).forEach((c) => {
+      const o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = `${c.name} (${c.studentCount})`;
+      cSel.appendChild(o);
+    });
+    cSel.value = STATE.activeClassId;
+  }
+
+  // Formulaire Réglages
+  document.getElementById("setWsName").value = ws.name;
+  document.getElementById("setWsCode").value = ws.accessCode || "";
+  document.getElementById("setWsMode").value = ws.entryMode;
+  document.getElementById("setWsPin").value = ws.requirePin ? "1" : "0";
+  document.getElementById("setWsFormat").value = ws.displayFormat;
+  document.getElementById("lblInviteCode").textContent = ws.teacherInviteCode || "—";
+
+  renderOverviewTable();
+}
+
+function setSort(col) {
+  if (STATE.sortBy === col) STATE.sortDir *= -1;
+  else {
+    STATE.sortBy = col;
+    STATE.sortDir = col === "name" || col === "class" ? 1 : -1;
+  }
+  renderOverviewTable();
+}
+
+function renderOverviewTable() {
+  const tbody = document.getElementById("overviewTbody");
+  tbody.innerHTML = "";
+  if (!STATE.overview) return;
+
+  const q = document.getElementById("inpSearchStudent").value.trim().toLowerCase();
+  const statusFilter = document.getElementById("selStatusFilter").value;
+
+  let rows = STATE.overview.students.filter((s) => {
+    if (q) {
+      const hay = `${s.lastName} ${s.firstName} ${s.publicDisplayName} ${s.className || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    const isConnected = Boolean(s.lastSeenAt || s.gamesPlayedCount > 0 || s.hasPin);
+    if (statusFilter === "active" && !isConnected) return false;
+    if (statusFilter === "never" && isConnected) return false;
+    if (statusFilter === "low_rigor" && (s.globalRigorScore === null || s.globalRigorScore >= 65)) return false;
+    if (statusFilter === "written" && !s.posteContamine.hasWrittenAnswer) return false;
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    const d = STATE.sortDir;
+    if (STATE.sortBy === "class") {
+      const c = (a.className || "").localeCompare(b.className || "", "fr");
+      if (c !== 0) return c * d;
+    } else if (STATE.sortBy === "time") {
+      return (a.totalActiveTimeSec - b.totalActiveTimeSec) * d;
+    } else if (STATE.sortBy === "rigor") {
+      return ((a.globalRigorScore ?? -1) - (b.globalRigorScore ?? -1)) * d;
+    } else if (STATE.sortBy === "archipel") {
+      return (a.archipel.totalStars - b.archipel.totalStars || a.archipel.avgWpm - b.archipel.avgWpm) * d;
+    } else if (STATE.sortBy === "poste") {
+      return ((a.posteContamine.bestPct ?? -1) - (b.posteContamine.bestPct ?? -1)) * d;
+    } else if (STATE.sortBy === "kahoot") {
+      return ((a.kahoot.avgPct ?? -1) - (b.kahoot.avgPct ?? -1)) * d;
+    }
+    const ln = a.lastName.localeCompare(b.lastName, "fr");
+    return (ln !== 0 ? ln : a.firstName.localeCompare(b.firstName, "fr")) * d;
+  });
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--muted);">Aucun participant ne correspond à ce filtre.</td></tr>`;
+    return;
+  }
+
+  for (const st of rows) {
+    const neverSeen = !st.lastSeenAt && st.gamesPlayedCount === 0 && !st.hasPin;
+    const tr = document.createElement("tr");
+    if (neverSeen) tr.classList.add("is-absent");
+
+    // PIN
+    const pinHtml = st.hasPin
+      ? `<span class="pill pill-ok">Actif</span> <button type="button" class="btn btn-outline btn-xs" onclick="resetSinglePin('${esc(st.id)}', '${esc(st.lastName)} ${esc(st.firstName)}')">Reset</button>`
+      : `<span class="pill pill-muted">À créer</span>`;
+
+    // Rigueur
+    let rigorHtml = `<span style="color:var(--muted);">—</span>`;
+    if (st.globalRigorScore !== null) {
+      const col = st.globalRigorScore >= 78 ? "#16a34a" : st.globalRigorScore >= 58 ? "#d97706" : "#dc2626";
+      rigorHtml = `<strong>${st.globalRigorScore}</strong><span class="rigor-bar"><span class="rigor-fill" style="width:${st.globalRigorScore}%;background:${col};"></span></span>`;
+      if (st.posteContamine.avgReadSec !== null && st.posteContamine.avgReadSec < 2.3) {
+        rigorHtml += ` <span class="pill pill-err" title="Lecture moyenne des énoncés très rapide (${st.posteContamine.avgReadSec}s)">Lecture rapide</span>`;
+      }
+    }
+
+    // Archipel
+    const arch = st.archipel;
+    const archHtml = arch.runsCount > 0 || arch.totalStars > 0
+      ? `<strong>★ ${arch.totalStars}</strong>/99 &middot; ${arch.avgWpm} MPM &middot; ${arch.avgAcc}%` +
+        (arch.weakKeys.length > 0 ? `<div style="font-size:11.5px; color:var(--warn);">Touches : ${esc(arch.weakKeys.join(", "))}</div>` : "")
+      : `<span style="color:var(--muted);">—</span>`;
+
+    // Poste Contaminé
+    const pc = st.posteContamine;
+    const pcHtml = pc.attemptsCount > 0
+      ? `<strong>${pc.bestPct}%</strong> (${pc.bestScore20}/20)` +
+        `<div style="font-size:11.5px; color:var(--muted);">${pc.attemptsCount} essai(s)` +
+        (pc.avgReadSec !== null ? ` &middot; Lect. ${pc.avgReadSec}s` : "") +
+        (pc.hasWrittenAnswer ? ` &middot; <span style="color:var(--brand);font-weight:700;">Écrit ✓</span>` : "") +
+        `</div>`
+      : `<span style="color:var(--muted);">—</span>`;
+
+    // Kahoot
+    const kh = st.kahoot;
+    const khHtml = kh.totalCount > 0
+      ? `<strong>${kh.avgPct}%</strong> moy. (${kh.totalCount} partie${kh.totalCount > 1 ? "s" : ""})`
+      : `<span style="color:var(--muted);">—</span>`;
+
+    const onlineDot = st.activeSessions > 0
+      ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px;" title="Session ouverte actuellement"></span>`
+      : "";
+
+    tr.innerHTML = `
+      <td>
+        <div>${onlineDot}<strong>${esc(st.lastName)}</strong> ${esc(st.firstName)}</div>
+        <div style="font-size:11.5px; color:var(--muted);">Écran : ${esc(st.publicDisplayName)} ${neverSeen ? "&middot; Jamais connecté" : ""}</div>
+      </td>
+      <td><span class="pill pill-cls">${esc(st.className || "—")}</span></td>
+      <td>${pinHtml}</td>
+      <td><strong>${fmtDuration(st.totalActiveTimeSec)}</strong></td>
+      <td>${rigorHtml}</td>
+      <td>${archHtml}</td>
+      <td>${pcHtml}</td>
+      <td>${khHtml}</td>
+      <td><button type="button" class="btn btn-soft btn-xs" onclick="openPlayerModal('${esc(st.id)}')">Courbes &rarr;</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+/* ==================== ACTIONS PIN, SESSIONS & EXPORT CSV ==================== */
+async function resetSinglePin(userId, label) {
+  if (!confirm(`Réinitialiser le code PIN à 4 chiffres de ${label} ? L'élève choisira un nouveau PIN à sa prochaine connexion.`)) return;
+  await window.ARWPassport.apiFetch("/api/dashboard/pins/reset", {
+    method: "POST",
+    body: { workspaceId: STATE.activeWorkspaceId, userId }
+  });
+  toast("Code PIN réinitialisé pour " + label);
+  await loadOverview(true);
+}
+
+async function resetScopePins() {
+  const scopeLabel = STATE.activeClassId
+    ? "tous les participants du groupe sélectionné"
+    : "TOUS les participants de cet espace";
+  if (!confirm(`Réinitialiser les codes PIN de ${scopeLabel} ?`)) return;
+  await window.ARWPassport.apiFetch("/api/dashboard/pins/reset", {
+    method: "POST",
+    body: {
+      workspaceId: STATE.activeWorkspaceId,
+      classId: STATE.activeClassId || undefined
+    }
+  });
+  toast("Codes PIN réinitialisés.");
+  await loadOverview(true);
+}
+
+async function revokeScopeSessions() {
+  const scopeLabel = STATE.activeClassId ? "du groupe sélectionné" : "de tout l'espace";
+  if (!confirm(`Déconnecter immédiatement toutes les sessions ouvertes sur les PC ${scopeLabel} ? (Les codes PIN sont conservés)`)) return;
+  await window.ARWPassport.apiFetch("/api/dashboard/sessions/revoke", {
+    method: "POST",
+    body: {
+      workspaceId: STATE.activeWorkspaceId,
+      classId: STATE.activeClassId || undefined
+    }
+  });
+  toast("Tous les postes ont été déconnectés.");
+  await loadOverview(true);
+}
+
+async function downloadExcelCsv() {
+  const qs = new URLSearchParams({ workspaceId: STATE.activeWorkspaceId });
+  if (STATE.activeClassId) qs.set("classId", STATE.activeClassId);
+  const csvText = await window.ARWPassport.apiFetch("/api/dashboard/export.csv?" + qs.toString());
+  const blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const code = (STATE.overview?.workspace?.accessCode || "labo").toLowerCase();
+  a.download = `suivi_multi_jeux_${code}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast("Fichier CSV compatible Excel téléchargé.");
+}
+
+/* ==================== NIVEAU 2 : FICHE JOUEUR & COURBES SVG ==================== */
+function buildSvgLineChart(points, opts) {
+  if (!points || points.length === 0) {
+    return `<div style="padding:26px 12px; text-align:center; color:var(--muted); font-size:13px;">Aucune partie enregistrée pour le moment.</div>`;
+  }
+  const W = 380, H = 155, padL = 34, padR = 14, padT = 16, padB = 26;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxVal = Math.max(opts.minCeiling || 100, ...points.map((p) => p.y), ...(opts.secondary ? points.map((p) => p.y2 || 0) : []));
+
+  const xAt = (i) => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+  const yAt = (v) => padT + plotH - (Math.max(0, v) / maxVal) * plotH;
+
+  let gridSvg = "";
+  [0, 0.5, 1].forEach((ratio) => {
+    const val = Math.round(maxVal * ratio);
+    const y = yAt(val);
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    gridSvg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b">${val}${opts.unit || ""}</text>`;
+  });
+
+  const poly1 = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.y).toFixed(1)}`).join(" ");
+  let poly2Svg = "";
+  if (opts.secondary) {
+    const poly2 = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.y2 || 0).toFixed(1)}`).join(" ");
+    poly2Svg = `<polyline fill="none" stroke="${opts.color2}" stroke-width="2" stroke-dasharray="4,3" points="${poly2}"/>`;
+  }
+
+  let dotsSvg = "";
+  points.forEach((p, i) => {
+    const cx = xAt(i).toFixed(1);
+    const cy = yAt(p.y).toFixed(1);
+    dotsSvg += `<circle cx="${cx}" cy="${cy}" r="4" fill="${opts.color1}" stroke="#ffffff" stroke-width="1.5"><title>${esc(p.tip)}</title></circle>`;
+    if (i === 0 || i === points.length - 1 || points.length <= 6) {
+      dotsSvg += `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#64748b">#${i + 1}</text>`;
+    }
+  });
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="155" role="img" aria-label="${esc(opts.ariaLabel || "Courbe d'évolution")}">
+      ${gridSvg}
+      ${poly2Svg}
+      <polyline fill="none" stroke="${opts.color1}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly1}"/>
+      ${dotsSvg}
+    </svg>
+  `;
+}
+
+async function openPlayerModal(userId) {
+  const dlg = document.getElementById("playerDialog");
+  const data = await window.ARWPassport.apiFetch(`/api/dashboard/player/${encodeURIComponent(userId)}`);
+  const st = data.student;
+
+  document.getElementById("plDlgClass").textContent = st.className || "Groupe";
+  document.getElementById("plDlgTitle").textContent = `${st.lastName} ${st.firstName}`;
+  document.getElementById("plDlgSub").textContent =
+    `Affichage public : ${st.publicDisplayName} · PIN : ${st.hasPin ? "Actif" : "Non défini"} · Dernière activité : ${st.lastSeenAt || "Jamais"}`;
+
+  document.getElementById("btnPlResetPin").onclick = async () => {
+    await resetSinglePin(st.id, `${st.lastName} ${st.firstName}`);
+    dlg.close();
+  };
+  document.getElementById("btnPlLogout").onclick = async () => {
+    await window.ARWPassport.apiFetch("/api/dashboard/sessions/revoke", {
+      method: "POST",
+      body: { workspaceId: STATE.activeWorkspaceId, userId: st.id }
+    });
+    toast("Session du participant fermée.");
+    await loadOverview(true);
+  };
+  document.getElementById("btnPlDelete").onclick = async () => {
+    if (!confirm(`Supprimer définitivement ${st.lastName} ${st.firstName} et ses statistiques de cet espace ?`)) return;
+    await window.ARWPassport.apiFetch("/api/dashboard/users/moderate", {
+      method: "POST",
+      body: { workspaceId: STATE.activeWorkspaceId, userId: st.id, action: "delete" }
+    });
+    dlg.close();
+    toast("Participant retiré.");
+    await loadOverview(true);
+  };
+
+  // Courbe 1 : Archipel d'AZERTY (Précision % + MPM)
+  const archPts = (data.archipelRuns || []).map((r, idx) => ({
+    y: r.acc,
+    y2: r.wpm,
+    tip: `Partie #${idx + 1} (Secteur ${r.sectorId}) : ${r.wpm} MPM · ${r.acc}% · ${r.stars}★`
+  }));
+  document.getElementById("svgArchipelChart").innerHTML = buildSvgLineChart(archPts, {
+    color1: "#0d9488",
+    color2: "#1d4ed8",
+    secondary: true,
+    minCeiling: 100,
+    ariaLabel: "Courbe MPM et Précision Archipel"
+  });
+
+  const weakKeys = (data.keyStats || []).filter((k) => k.errors > 0 && k.errorRatePct >= 12).slice(0, 6);
+  document.getElementById("plWeakKeysBox").innerHTML = weakKeys.length > 0
+    ? `<strong>Touches à consolider :</strong> ` +
+      weakKeys.map((k) => `<span class="pill pill-warn" style="margin-right:4px;">${esc(k.key)} (${k.errorRatePct}% err.)</span>`).join("")
+    : `<span style="color:var(--muted);">Aucune touche fragile détectée.</span>`;
+
+  // Courbe 2 : Poste Contaminé & Kahoot
+  const combinedGames = [
+    ...(data.posteAttempts || []).map((a) => ({
+      pct: a.pct,
+      label: "Poste Contaminé",
+      readMs: a.avgReadMs,
+      createdAt: a.createdAt
+    })),
+    ...(data.kahootAttempts || []).map((a) => ({
+      pct: a.pct,
+      label: a.gameId === "kahoot_live" ? "Kahoot Live" : "Kahoot Solo",
+      readMs: a.avgReadMs,
+      createdAt: a.createdAt
+    }))
+  ].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+
+  const gamePts = combinedGames.map((g, idx) => ({
+    y: g.pct,
+    tip: `#${idx + 1} ${g.label} : ${g.pct}%` + (g.readMs ? ` (lecture moy. ${(g.readMs / 1000).toFixed(1)}s)` : "")
+  }));
+  document.getElementById("svgGamesChart").innerHTML = buildSvgLineChart(gamePts, {
+    color1: "#0284c7",
+    secondary: false,
+    minCeiling: 100,
+    unit: "%",
+    ariaLabel: "Courbe des scores Poste Contaminé et Kahoot"
+  });
+
+  const lastPoste = (data.posteAttempts || []).slice(-1)[0];
+  if (lastPoste && lastPoste.avgReadMs) {
+    const sec = (lastPoste.avgReadMs / 1000).toFixed(1);
+    const rushed = lastPoste.details?.rushedStepsCount || 0;
+    document.getElementById("plReadRigorBox").innerHTML =
+      `<strong>Temps moyen de lecture d'énoncé :</strong> ${sec} s/défi ` +
+      (Number(sec) < 2.3
+        ? `<span class="pill pill-err">Précipitation (${rushed} défis &lt; 2,2 s)</span>`
+        : `<span class="pill pill-ok">Lecture attentive</span>`);
+  } else {
+    document.getElementById("plReadRigorBox").innerHTML = `<span style="color:var(--muted);">Pas encore de mesure de lecture sur Poste Contaminé.</span>`;
+  }
+
+  // Justification écrite HTTPS
+  const writtenAttempt = [...(data.posteAttempts || [])].reverse().find((a) => a.writtenAnswer);
+  document.getElementById("plWrittenBox").innerHTML = writtenAttempt
+    ? esc(writtenAttempt.writtenAnswer)
+    : `<span style="color:var(--muted);">Aucune justification écrite enregistrée pour l'instant.</span>`;
+
+  // Questions / défis ratés
+  const missedItems = [];
+  if (lastPoste && Array.isArray(lastPoste.details?.missedSteps)) {
+    lastPoste.details.missedSteps.forEach((m) => {
+      missedItems.push(`<li><strong>Poste Contaminé (${esc(m.label || m.id)}) :</strong> ${esc(m.prompt || "")}</li>`);
+    });
+  }
+  const lastKahoot = (data.kahootAttempts || []).slice(-1)[0];
+  if (lastKahoot && Array.isArray(lastKahoot.details?.missedQuestions)) {
+    lastKahoot.details.missedQuestions.forEach((m) => {
+      missedItems.push(`<li><strong>Kahoot (Q${esc(m.qIdx)}) :</strong> ${esc(m.q || "")}</li>`);
+    });
+  }
+  document.getElementById("plMissedBox").innerHTML = missedItems.length > 0
+    ? `<ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px;">${missedItems.slice(0, 12).join("")}</ul>`
+    : `<span style="color:var(--muted);">Aucune erreur récente enregistrée.</span>`;
+
+  dlg.showModal();
+}
+
+/* ==================== IMPORT COPIER-COLLER EXCEL ==================== */
+function parseLocalPreview(rawText, defaultGroup) {
+  const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) return [];
+  const sample = lines[0];
+  const sep = sample.includes("\t") ? "\t" : sample.includes(";") ? ";" : sample.includes(",") ? "," : null;
+  let start = 0, colL = 0, colF = 1, colG = 2;
+
+  if (sep) {
+    const first = sample.split(sep).map((c) => c.trim().toLowerCase());
+    if (first.some((c) => ["nom", "prénom", "prenom", "classe", "groupe", "département", "departement"].includes(c))) {
+      start = 1;
+      const iL = first.findIndex((c) => c === "nom" || c === "lastname");
+      const iF = first.findIndex((c) => c === "prénom" || c === "prenom" || c === "firstname");
+      const iG = first.findIndex((c) => ["classe", "groupe", "département", "departement", "fonction", "service"].includes(c));
+      if (iL !== -1 && iF !== -1) { colL = iL; colF = iF; colG = iG; }
+    } else if (first.length >= 3 && /^[1-7][a-z]$/i.test(first[0])) {
+      colG = 0; colL = 1; colF = 2;
+    }
+  }
+
+  const out = [];
+  for (let i = start; i < lines.length; i++) {
+    if (!sep) {
+      const w = lines[i].split(/\s+/);
+      if (w.length >= 2) out.push({ lastName: w[0].toUpperCase(), firstName: w.slice(1).join(" "), group: defaultGroup });
+      continue;
+    }
+    const c = lines[i].split(sep).map((x) => x.trim());
+    if (c.length < 2) continue;
+    out.push({
+      lastName: (c[colL] || "").toUpperCase(),
+      firstName: c[colF] || "",
+      group: (colG >= 0 && c[colG]) ? c[colG] : defaultGroup
+    });
+  }
+  return out.filter((x) => x.lastName && x.firstName);
+}
+
+function previewExcelPaste() {
+  const raw = document.getElementById("txtExcelPaste").value;
+  const defGrp = document.getElementById("inpDefaultGroup").value.trim() || "Général";
+  const rows = parseLocalPreview(raw, defGrp);
+
+  document.getElementById("pastePreviewCount").textContent =
+    rows.length > 0
+      ? `${rows.length} participant(s) prêt(s) à être importé(s).`
+      : "0 participant détecté dans l'aperçu.";
+  document.getElementById("btnRunImport").disabled = rows.length === 0;
+
+  const wrap = document.getElementById("pastePreviewWrap");
+  const tbody = document.getElementById("pastePreviewTbody");
+  if (rows.length === 0) {
+    wrap.classList.add("hidden");
+    return;
+  }
+  wrap.classList.remove("hidden");
+  tbody.innerHTML = rows.slice(0, 60).map((r, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${esc(r.lastName)}</strong></td>
+      <td>${esc(r.firstName)}</td>
+      <td><span class="pill pill-cls">${esc(r.group)}</span></td>
+    </tr>
+  `).join("");
+}
+
+async function submitExcelImport() {
+  const rawText = document.getElementById("txtExcelPaste").value;
+  const defaultGroup = document.getElementById("inpDefaultGroup").value.trim() || "Général";
+  const btn = document.getElementById("btnRunImport");
+  btn.disabled = true;
+  try {
+    const res = await window.ARWPassport.apiFetch("/api/dashboard/roster/import", {
+      method: "POST",
+      body: { workspaceId: STATE.activeWorkspaceId, rawText, defaultGroup }
+    });
+    toast(`Import réussi : ${res.createdCount} créé(s), ${res.updatedCount} mis à jour (${res.groupsCount} groupe(s)).`);
+    document.getElementById("txtExcelPaste").value = "";
+    previewExcelPaste();
+    await bootDashboard(window.ARWPassport.getUser());
+    switchDashTab("overview");
+  } catch (err) {
+    toast(err.message || "Erreur lors de l'import.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ==================== HISTORIQUE KAHOOT LIVE ==================== */
+async function loadKahootHistory() {
+  if (!STATE.activeWorkspaceId) return;
+  const box = document.getElementById("kahootSessionsBox");
+  box.innerHTML = `<div style="color:var(--muted); padding:16px;">Chargement des sessions...</div>`;
+  const res = await window.ARWPassport.apiFetch(
+    `/api/dashboard/kahoot-sessions?workspaceId=${encodeURIComponent(STATE.activeWorkspaceId)}`
+  );
+  const list = res.sessions || [];
+  if (list.length === 0) {
+    box.innerHTML = `<div style="padding:24px; text-align:center; color:var(--muted); background:var(--bg-subtle); border-radius:10px;">Aucune session Kahoot Live archivée pour cet espace. Lancez une partie avec Code PIN depuis Kahoot Live pour voir apparaître son bilan ici !</div>`;
+    return;
+  }
+  box.innerHTML = list.map((s) => {
+    const podium = Array.isArray(s.summary?.podium) ? s.summary.podium : [];
+    const topStr = podium.slice(0, 5).map((p) => `#${p.rank} ${esc(p.name)} (${p.correctCount}/${p.totalQ})`).join(" &middot; ");
+    return `
+      <div style="border:1px solid var(--border-light); border-radius:11px; padding:13px 16px; margin-bottom:10px; background:#fcfcfd;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span class="pill pill-cls">PIN ${esc(s.pin)}</span>
+            <strong style="margin-left:6px;">${esc(s.topic)}</strong>
+          </div>
+          <span style="font-size:12.5px; color:var(--muted);">${esc(s.createdAt)} &middot; <strong>${s.playerCount} joueurs</strong> &middot; Moyenne : <strong>${s.avgPct}%</strong></span>
+        </div>
+        ${topStr ? `<div style="margin-top:7px; font-size:13px; color:var(--muted);">Podium : ${topStr}</div>` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+/* ==================== RÉGLAGES ESPACE & COLLÈGUES ==================== */
+async function saveWorkspaceSettings() {
+  const btn = document.getElementById("btnSaveWs");
+  btn.disabled = true;
+  try {
+    await window.ARWPassport.apiFetch(`/api/dashboard/workspaces/${encodeURIComponent(STATE.activeWorkspaceId)}`, {
+      method: "PATCH",
+      body: {
+        name: document.getElementById("setWsName").value.trim(),
+        accessCode: document.getElementById("setWsCode").value.trim().toUpperCase(),
+        entryMode: document.getElementById("setWsMode").value,
+        requirePin: document.getElementById("setWsPin").value === "1",
+        displayFormat: document.getElementById("setWsFormat").value
+      }
+    });
+    toast("Paramètres de l'espace mis à jour.");
+    await bootDashboard(window.ARWPassport.getUser());
+  } catch (err) {
+    toast(err.message || "Mise à jour refusée.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function copyInviteCode() {
+  const code = document.getElementById("lblInviteCode").textContent.trim();
+  if (code && navigator.clipboard) {
+    navigator.clipboard.writeText(code);
+    toast("Code d'invitation copié dans le presse-papiers !");
+  }
+}
+
+function openNewWorkspaceDialog() {
+  document.getElementById("newWsDialog").showModal();
+}
+
+async function submitNewWorkspace() {
+  try {
+    const res = await window.ARWPassport.apiFetch("/api/dashboard/workspaces", {
+      method: "POST",
+      body: {
+        name: document.getElementById("nwName").value.trim(),
+        accessCode: document.getElementById("nwCode").value.trim().toUpperCase(),
+        entryMode: document.getElementById("nwMode").value,
+        requirePin: document.getElementById("nwPin").value === "1",
+        displayFormat: document.getElementById("nwFormat").value
+      }
+    });
+    document.getElementById("newWsDialog").close();
+    STATE.activeWorkspaceId = res.workspace.id;
+    toast(`Nouvel espace « ${res.workspace.name} » créé (code ${res.workspace.accessCode}) !`);
+    await bootDashboard(window.ARWPassport.getUser());
+  } catch (err) {
+    toast(err.message || "Création impossible.");
+  }
+}
+
+async function createIsolatedColleague() {
+  const box = document.getElementById("colCreatedResult");
+  try {
+    const res = await window.ARWPassport.apiFetch("/api/dashboard/colleagues", {
+      method: "POST",
+      body: {
+        firstName: document.getElementById("colFirst").value.trim(),
+        lastName: document.getElementById("colLast").value.trim(),
+        email: document.getElementById("colEmail").value.trim(),
+        workspaceName: document.getElementById("colWsName").value.trim() || undefined
+      }
+    });
+    const c = res.colleague;
+    box.innerHTML = `Compte créé pour <strong>${esc(c.email)}</strong> !<br>Mot de passe temporaire : <code style="font-size:15px;">${esc(c.temporaryPassword)}</code>`;
+    box.classList.remove("hidden");
+    toast("Compte collègue et espace isolé créés !");
+    await bootDashboard(window.ARWPassport.getUser());
+  } catch (err) {
+    toast(err.message || "Impossible de créer ce compte collègue.");
+  }
+}
+
+try {
+  if (sessionStorage.getItem("arw_dys") === "1") document.body.classList.add("dys-mode");
+} catch (_e) {}
+
+window.ARWPassport.init({
+  mountSelector: "#profTopActions",
+  requireAuth: true,
+  teacherOnly: true,
+  onReady: bootDashboard
+});
+</script>
+</body>
+</html>
